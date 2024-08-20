@@ -1,8 +1,8 @@
-H a r f b u z z   l i b r a r y   b i n d i n g s
+H a r f b u z z   l i b r a r y   b i n d i n g s
 
 Copyright (c) 2024, Maurizio M. Gavioli and contributors
 
-LICENSING ("Simplified BSD / FreeBSD License")
+LICENSING ("2-Clause BSD License a.k.a. Simplified BSD License a.k.a. FreeBSD License")
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:

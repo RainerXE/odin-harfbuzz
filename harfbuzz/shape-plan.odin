@@ -6,8 +6,7 @@ map.odin - Types and functions for managing integer maps.
 The HarfBuzz API itself is copyright of HarfBuzz copyright holders
 Copyright for binding coding of (c) 2024, Maurizio M. Gavioli and contributors
 
-
-LICENSING ("Simplified BSD / FreeBSD License")
+LICENSING ("2-Clause BSD License a.k.a. Simplified BSD License a.k.a. FreeBSD License")
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
