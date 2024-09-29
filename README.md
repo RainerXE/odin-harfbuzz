@@ -11,11 +11,11 @@ The API source code is made up the `hb-*.h` files at: https://github.com/harfbuz
 - Up to HarfBuzz version 9.0.
 - Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
 (but excluding `hb-deprecated.h`).
+- Includes bindings for the headers classified as "OpenType API"
 
 ## Limitations
 
-- Does not include the bindings for other classes of headers (OpenType API, AAT API, Integration API, Subset API),
-which may be added later.
+- Does not include the bindings for other classes of headers (AAT API, Integration API, Subset API), which may be added later.
 
 - **Does not include the HarfBuzz library itself**: the library binary for Windows 32 and 64 bit can be downloaded from the [HarfBuzz
 repository release page](https://github.com/harfbuzz/harfbuzz/releases/tag/9.0.0); binaries for other OSes have to be compiled from the sources.
@@ -24,6 +24,14 @@ repository release page](https://github.com/harfbuzz/harfbuzz/releases/tag/9.0.0
 
 This project is rather massive and almost impossible to test thoroughly: **errors and omissions are possible and even likely**,
 any correction and/or addition is welcome (see at the end under *Contributions*).
+
+Should an issue show up, the binding of each type and each C function defined be the original API is prefixed with a comment showing
+the original C definition (and notes), which can be used to check the correctness of the binding.
+
+## Versions
+
+- **0.2.0**: Add "openType API" bindings.
+- **0.1.0**: Initial release.
 
 ## Example
 
