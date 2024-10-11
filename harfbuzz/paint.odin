@@ -318,7 +318,7 @@ hb_paint_funcs_pop_clip_func_t vfunc.
 
 Since: 7.0.0
 */
-paint_push_clip_rectangle_func_t :: #type proc "c"(funcs: ^paint_funcs_t paint_data: rawptr,
+paint_push_clip_rectangle_func_t :: #type proc "c"(funcs: ^paint_funcs_t, paint_data: rawptr,
 	xmin: c.float,  ymin: c.float, xmax: c.float, ymax: c.float, user_data: rawptr)
 
 /*

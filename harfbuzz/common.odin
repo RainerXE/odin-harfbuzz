@@ -181,7 +181,9 @@ TAG_MAX	: tag_t : (0xFF << 24) | (0xFF << 16) | (0xFF << 8) | 0xFF	//TAG(0xff,0x
  *
  * Maximum possible signed #hb_tag_t.
  */
-TAG_MAX_SIGNED : tag_t : (0x7F << 24) | (0xFF << 16) | (0xFF << 8) | 0xFF	//TAG(0x7f,0xff,0xff,0xff)
+TAG_MAX_SIGNED	: tag_t : (0x7F << 24) | (0xFF << 16) | (0xFF << 8) | 0xFF	//TAG(0x7f,0xff,0xff,0xff)
+
+INT_MAX_SIGNED 	: i32	: 0x7FFFFFFF
 
 /**
 typedef enum {
@@ -836,15 +838,6 @@ Converts an hb_variation_t into a NULL-terminated string in the format understoo
 - size		the allocated size of buf 
 */
 variation_to_string		:: proc(variation: ^variation_t, buf: [^]u8, size: c.uint)	---
-
-//
-// From https://github.com/harfbuzz/harfbuzz/blob/main/src/hb-style.h
-//
-
-/*
-float hb_style_get_value (hb_font_t *font, hb_style_tag_t style_tag);
-*/
-style_get_value :: proc (font: ^font_t, style_tag: style_tag_t)	-> c.float ---
 
 // Additional version-related function
 // From https://harfbuzz.github.io/harfbuzz-hb-version.html

@@ -55,6 +55,8 @@ import "core:c"
 when ODIN_OS == .Windows	{	foreign import hb "libharfbuzz.lib"	}
 else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
 
+HB_EXPERIMENTAL_API :: #config(HB_EXPERIMENTAL_API, false)
+
 @(default_calling_convention = "c", link_prefix = "hb_") foreign hb
 {
 
@@ -120,9 +122,12 @@ This API is currently experimental and will probably change in the future.
 
 XSince: EXPERIMENTAL
 */
-shape_justify	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t,
-	num_features: c.uint, shaper_list: /*const char * const * */ ^[^]u8, min_target_advance: c.float,
-	max_target_advance: c.float, advance: ^c.float, var_tag: ^tag_t, var_value: ^c.float)	-> bool_t ---
+when HB_EXPERIMENTAL_API
+{
+	shape_justify	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t,
+		num_features: c.uint, shaper_list: /*const char * const * */ ^[^]u8, min_target_advance: c.float,
+		max_target_advance: c.float, advance: ^c.float, var_tag: ^tag_t, var_value: ^c.float)	-> bool_t ---
+}
 
 /*
 const char ** hb_shape_list_shapers (void);

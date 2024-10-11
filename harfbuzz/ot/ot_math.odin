@@ -221,6 +221,9 @@ math_glyph_part_t :: struct #packed
 	flags					: math_glyph_part_flags_t,	// hb_ot_math_glyph_part_flags_t flags for the part
 }
 
+//******************
+// FUNCTIONS
+//******************
 
 @(default_calling_convention = "c", link_prefix = "hb_ot_") foreign hb_ot
 {

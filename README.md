@@ -4,18 +4,25 @@ Odin bindings for the HarfBuff library.
 
 The Harfbuzz API can be found at: https://harfbuzz.github.io/
 
-The API source code is made up the `hb-*.h` files at: https://github.com/harfbuzz/harfbuzz/tree/main/src
+The API source code is derived from the `hb-*.h` files at: https://github.com/harfbuzz/harfbuzz/tree/main/src
+
+###r Versions:
+
+- HarfBuzz version: 9.0
+- version of these bindings: 0.3.
 
 ## Key Features:
 
 - Up to HarfBuzz version 9.0.
 - Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
-(but excluding `hb-deprecated.h`).
-- Includes bindings for the headers classified as "OpenType API"
+(but excluding `hb-deprecated.h`): these bindings are in the toplevel source code (`harfbuzz` directory).
+- In specific subdirectories includes the bindings for headers classified as "OpenType API", "Apple Advanced Typography API",
+"Style API" and Subset API" by the HarfBuzz API site.
 
 ## Limitations
 
-- Does not include the bindings for other classes of headers (AAT API, Integration API, Subset API), which may be added later.
+- Does not include the bindings for "Integration API" headers: as they required additional libraries, they will be probably dealt with later
+in some specific way.
 
 - **Does not include the HarfBuzz library itself**: the library binary for Windows 32 and 64 bit can be downloaded from the [HarfBuzz
 repository release page](https://github.com/harfbuzz/harfbuzz/releases/tag/9.0.0); binaries for other OSes have to be compiled from the sources.
@@ -28,9 +35,10 @@ any correction and/or addition is welcome (see at the end under *Contributions*)
 Should an issue show up, the binding of each type and each C function defined be the original API is prefixed with a comment showing
 the original C definition (and notes), which can be used to check the correctness of the binding.
 
-## Versions
+## Version history:
 
-- **0.2.0**: Add "openType API" bindings.
+- **0.3.0**: Add "Apple Advanced Typography API", "Style API" and "Subset API"; small code cleanups.
+- **0.2.0**: Add "OpenType API" bindings.
 - **0.1.0**: Initial release.
 
 ## Example
@@ -41,7 +49,7 @@ The `examples` directory contains the simple HarfBuzz example listed in the API 
 
 ### Project-specific installation
 
-1. Create a directory named `libs` in the root of your project.
+1. Create a directory (named for instance `libs`) in the root of your project.
 2. Copy the `harfbuzz` directory (with all its files) of this project in the
    aforementioned `libs` directory by any way available to you (from `git
    submodule add` to manual file copying...).
@@ -61,7 +69,7 @@ library other developers may re-use)
 
 To make the bindings directly available to all your Odin projects:
 
-1. Copy the `harfbuzz` directory (with all its files) of this project in the
+1. Copy the `harfbuzz` directory of this project (with all its files) in the
    `shared` directory of your Odin installation.
 2. You can now import this bindings in whatever Odin source file as follows:
 
