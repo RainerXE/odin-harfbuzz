@@ -2,11 +2,11 @@
 
 Odin bindings for the HarfBuff library.
 
-The Harfbuzz API can be found at: https://harfbuzz.github.io/
+The HarfBuzz API can be found at: https://harfbuzz.github.io/
 
 The API source code is derived from the `hb-*.h` files at: https://github.com/harfbuzz/harfbuzz/tree/main/src
 
-###r Versions:
+### Versions:
 
 - HarfBuzz version: 9.0
 - version of these bindings: 0.3.
@@ -15,7 +15,7 @@ The API source code is derived from the `hb-*.h` files at: https://github.com/ha
 
 - Up to HarfBuzz version 9.0.
 - Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
-(but excluding `hb-deprecated.h`): these bindings are in the toplevel source code (`harfbuzz` directory).
+(but excluding `hb-deprecated.h`): these bindings are in the top level source code (`harfbuzz` directory).
 - In specific subdirectories includes the bindings for headers classified as "OpenType API", "Apple Advanced Typography API",
 "Style API" and Subset API" by the HarfBuzz API site.
 
