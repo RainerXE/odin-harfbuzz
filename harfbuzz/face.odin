@@ -88,6 +88,30 @@ face_t :: struct {}							// opaque structure
 reference_table_func_t	:: #type proc "c" (face: ^face_t, tag: tag_t, user_data: rawptr)	-> ^blob_t
 
 //******************
+// VERSION 10
+//******************
+
+/*
+unsigned int (*hb_get_table_tags_func_t) (const hb_face_t *face, unsigned int start_offset,
+	unsigned int *table_count, hb_tag_t *table_tags, void *user_data);
+
+Callback function for hb_face_get_table_tags().
+
+Inputs:
+- face:			A face object
+- start_offset:	The index of first table tag to retrieve
+- table_count:	Input = the maximum number of table tags to return; Output = the actual number of table tags returned (may be zero). [inout]
+- table_tags:	The array of table tags found. [out][array length=table_count]
+- user_data:	User data pointer passed by the caller
+Returns:
+- Total number of tables, or zero if it is not possible to list
+
+Since: 10.0.0
+*/
+get_table_tags_func_t :: #type proc "c" (face: /*const*/ ^face_t, start_offset: c.uint,
+	table_count: ^c.uint, table_tags: [^]tag_t, user_data: rawptr)	-> c.uint
+
+//******************
 // FUNCTIONS
 //******************
 
@@ -433,5 +457,26 @@ in tags, ordered by the default sort ordering.
 Since: 5.3.0
 */
 face_builder_sort_tables	:: proc(face: ^face_t, tags: /*const*/ [^]tag_t)	---
+
+//******************
+// VERSION 10
+//******************
+
+/*
+void hb_face_set_get_table_tags_func (hb_face_t *face, hb_get_table_tags_func_t func, void *user_data,
+	hb_destroy_func_t destroy);
+
+Sets the table-tag-fetching function for the specified face object.
+
+Inputs:
+- face:			A face object
+- func:			The table-tag-fetching function. [closure user_data][destroy destroy][scope notified]
+- user_data:	A pointer to the user data, to be destroyed by destroy when not needed anymore
+- destroy:		A callback to call when func is not needed anymore. [nullable]
+
+Since: 10.0.0
+*/
+face_set_get_table_tags_func :: proc (face: ^face_t, func: get_table_tags_func_t, user_data: rawptr,
+	destroy: destroy_func_t)	---
 
 }

@@ -1322,7 +1322,6 @@ Since: 1.5.0
 */
 buffer_diff	:: proc(buffer: ^buffer_t, reference: ^buffer_t, dottedcircle_glyph: codepoint_t, position_fuzz: c.uint)	-> buffer_diff_flags_t ---
 
-
 /*
  * Tracing.
  */
@@ -1339,5 +1338,40 @@ Sets the implementation function for hb_buffer_message_func_t.
 Since: 1.1.3
 */
 buffer_set_message_func	:: proc(buffer: ^buffer_t, func: buffer_message_func_t, user_data: rawptr, destroy: destroy_func_t)	---
+
+//******************
+// VERSION 10
+//******************
+
+/*
+void hb_buffer_set_not_found_variation_selector_glyph (hb_buffer_t *buffer, hb_codepoint_t not_found_variation_selector);
+
+Sets the hb_codepoint_t that replaces variation-selector characters not resolved in the font during shaping.
+
+The not-found-variation-selector glyph defaults to HB_CODEPOINT_INVALID, in which case an unresolved variation-selector
+will be removed from the glyph string during shaping. This API allows for changing that and retaining a glyph, such
+that the situation can be detected by the client and handled accordingly (e.g. by using a different font).
+
+Inputs:
+- buffer:						An hb_buffer_t
+- not_found_variation_selector:	the not-found-variation-selector hb_codepoint_t
+
+Since: 10.0.0
+*/
+buffer_set_not_found_variation_selector_glyph :: proc (buffer: ^buffer_t, not_found_variation_selector: codepoint_t)	---
+
+/*
+hb_codepoint_t hb_buffer_get_not_found_variation_selector_glyph (const hb_buffer_t *buffer);
+
+See hb_buffer_set_not_found_variation_selector_glyph().
+
+Inputs:
+- buffer:	An hb_buffer_t
+Returns:
+- The buffer not-found-variation-selector hb_codepoint_t
+
+Since: 10.0.0
+*/
+buffer_get_not_found_variation_selector_glyph :: proc (buffer: /*const*/ ^buffer_t)	-> codepoint_t ---
 
 }
