@@ -47,7 +47,7 @@ import 	"core:c"
 import hrfb ".."
 
 // TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb_ot "libharfbuzz.lib"	}
+when ODIN_OS == .Windows	{	foreign import hb_ot "../../libs/harfbuzz.lib"	}
 else when ODIN_OS == .Linux	{	foreign import hb_ot "system:harfbuzz"	}
 
 /*******************

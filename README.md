@@ -8,12 +8,12 @@ The API source code is derived from the `hb-*.h` files at: https://github.com/ha
 
 ### Versions:
 
-- HarfBuzz version: 9.0
-- version of these bindings: 0.3.
+- HarfBuzz version: 10.0.x
+- version of these bindings: 0.4.
 
 ## Key Features:
 
-- Up to HarfBuzz version 9.0.
+- Up to HarfBuzz version 10.0.1
 - Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
 (but excluding `hb-deprecated.h`): these bindings are in the top level source code (`harfbuzz` directory).
 - In specific subdirectories includes the bindings for headers classified as "OpenType API", "Apple Advanced Typography API",
@@ -24,8 +24,12 @@ The API source code is derived from the `hb-*.h` files at: https://github.com/ha
 - Does not include the bindings for "Integration API" headers: as they required additional libraries, they will be probably dealt with later
 in some specific way.
 
-- **Does not include the HarfBuzz library itself**: the library binary for Windows 32 and 64 bit can be downloaded from the [HarfBuzz
-repository release page](https://github.com/harfbuzz/harfbuzz/releases/tag/9.0.0); binaries for other OSes have to be compiled from the sources.
+- **Does not include the HarfBuzz library itself**: static libraries are needed for Odin bindings.
+	- Linux distros usually include a more or less recent HarfBuzz version complete of dynamic and static library; if a more recent version is needed, it has to be compiled from sources;
+	- on Windows, the static library needs to be compiled from the source (a summary is provided at the end of this document);
+	- on OSX, the static library needs to be compiled from the source
+
+'Official' informations about building HarfBuzz from sources is [here](https://github.com/harfbuzz/harfbuzz/blob/main/BUILD.md) and [here](https://harfbuzz.github.io/building.html#building.windows)
 
 ## Note
 
@@ -37,6 +41,7 @@ the original C definition (and notes), which can be used to check the correctnes
 
 ## Version history:
 
+- **0.4.0**: Update to HarfBuzz 10.0.1; fix Windows static library imports
 - **0.3.0**: Add "Apple Advanced Typography API", "Style API" and "Subset API"; small code cleanups.
 - **0.2.0**: Add "OpenType API" bindings.
 - **0.1.0**: Initial release.
@@ -79,6 +84,20 @@ To make the bindings directly available to all your Odin projects:
 
 In both cases the `hb` label can be replaced with any identifier of your
 liking which does not conflict with existing identifiers.
+
+## Windows: compiling HarfBuzz static library
+
+The HarfBuzz release package for Windows only contains dynamic librarys (`*.dll`), while Odin currently needs
+static libraries (`*.lib`) for importing library functions.
+
+To compile the static version of the HarfBuzz library/-ies (thanks to [numbers-zz](https://codeberg.org/numbers-zz) for the info):
+
+- download the latest HarfBuzz released version (`harfbuzz-x.x.x.tar.xz`) from https://github.com/harfbuzz/harfbuzz ;
+- install the *meson* build system (https://mesonbuild.com/Getting-meson.html#);
+- from the extracted harfbuzz folder: run `meson build`
+- and run `meson compile -C build`
+- copy `harfbuzz.lib` from the HarfBuzz `build/src/` to the `libs` folder of this project
+- copy `harfbuzz.dll` file into the location where your Odin-based `.exe` will be compiled; remember to distribute / install / etc. both the `harfbuzz.dll` and your `.exe` always together.
 
 ## Contributing
 
