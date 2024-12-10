@@ -362,9 +362,11 @@ hb_blob_t * hb_face_reference_table (const hb_face_t *face, hb_tag_t tag);
 
 Fetches a reference to the specified table within the specified face.
 
+Inputs:
 - face		A face object
 - tag		The hb_tag_t of the table to query
-- Returns	A pointer to the tag table within face. [transfer full]
+Returns:
+A pointer to the tag table within face. [transfer full]
 
 Since: 0.9.2
 */
@@ -478,5 +480,35 @@ Since: 10.0.0
 */
 face_set_get_table_tags_func :: proc (face: ^face_t, func: get_table_tags_func_t, user_data: rawptr,
 	destroy: destroy_func_t)	---
+
+/*
+hb_face_t * hb_face_create_or_fail (hb_blob_t *blob, unsigned int index);
+
+Like hb_face_create(), but returns NULL if the blob data contains no usable font face at the specified index.
+
+Inputs:
+- blob		hb_blob_t to work upon
+- index		The index of the face within blob
+Returns:
+- The new face object, or NULL if no face is found at the specified index. [transfer full]
+
+Since: 10.1.0
+*/
+face_create_or_fail :: proc (blob: ^blob_t, index: c.uint)	-> ^face_t ---
+
+/*
+hb_face_t * hb_face_create_from_file_or_fail (const char *file_name, unsigned int index);
+
+A thin wrapper around hb_blob_create_from_file_or_fail() followed by hb_face_create_or_fail().
+
+Inputs:
+- file_name:	A font filename
+- index:		The index of the face within the file
+Returns:
+- The new face object, or NULL if no face is found at the specified index or the file cannot be read. [transfer full]
+
+Since: 10.1.0
+*/
+face_create_from_file_or_fail :: proc (file_name: cstring, index: c.uint)	-> ^face_t ---
 
 }

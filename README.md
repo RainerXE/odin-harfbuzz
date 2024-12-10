@@ -8,12 +8,12 @@ The API source code is derived from the `hb-*.h` files at: https://github.com/ha
 
 ### Versions:
 
-- HarfBuzz version: 10.0.x
-- version of these bindings: 0.4.
+- HarfBuzz version: 10.1.0
+- version of these bindings: 0.4.1.
 
 ## Key Features:
 
-- Up to HarfBuzz version 10.0.1
+- Up to HarfBuzz version 10.1.0
 - Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
 (but excluding `hb-deprecated.h`): these bindings are in the top level source code (`harfbuzz` directory).
 - In specific subdirectories includes the bindings for headers classified as "OpenType API", "Apple Advanced Typography API",
@@ -41,6 +41,7 @@ the original C definition (and notes), which can be used to check the correctnes
 
 ## Version history:
 
+- **0.4.1**: Update to HarfBuzz 10.1.0; fix Windows static library imports
 - **0.4.0**: Update to HarfBuzz 10.0.1; fix Windows static library imports
 - **0.3.0**: Add "Apple Advanced Typography API", "Style API" and "Subset API"; small code cleanups.
 - **0.2.0**: Add "OpenType API" bindings.
@@ -87,7 +88,7 @@ liking which does not conflict with existing identifiers.
 
 ## Windows: compiling HarfBuzz static library
 
-The HarfBuzz release package for Windows only contains dynamic librarys (`*.dll`), while Odin currently needs
+The HarfBuzz release package for Windows only contains dynamic libraries (`*.dll`), while Odin currently needs
 static libraries (`*.lib`) for importing library functions.
 
 To compile the static version of the HarfBuzz library/-ies (thanks to [numbers-zz](https://codeberg.org/numbers-zz) for the info):
