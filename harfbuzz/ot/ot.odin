@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-09-20
 
 HARFBUZZ LICENSE
@@ -368,6 +368,10 @@ var_axis_info_t :: struct #packed
 // FUNCTIONS
 //******************
 
+//***
+// hb-ot-color — OpenType Color Fonts
+//***
+
 /*
 uint8_t hb_color_get_alpha (hb_color_t color);
 
@@ -653,6 +657,37 @@ Returns:
 Since: 2.1.0
 */
 color_glyph_reference_svg :: proc (face: ^hrfb.face_t, glyph: hrfb.codepoint_t)	-> ^hrfb.blob_t ---
+
+/*
+unsigned int hb_ot_color_get_svg_document_count (hb_face_t *face);
+
+Gets the number of SVG documents in the face SVG table.
+
+Inputs:
+- face:		hb_face_t to work upon.
+Returns:
+-number of SVG documents in the face.
+
+Since: 12.1.0
+*/
+ot_color_get_svg_document_count :: proc (face: ^hrfb.face_t) -> c.uint ---
+
+/*
+hb_bool_t hb_ot_color_glyph_get_svg_document_index(hb_face_t *face, hb_codepoint_t glyph, unsigned int *svg_document_index);
+
+Gets the SVG-table document index associated with a glyph.
+
+Inputs:
+- face:					hb_face_t to work upon.
+- glyph:				glyph ID to query.
+- svg_document_index:	output SVG document index. [out][nullable]
+Returns:
+- true if glyph maps to an SVG document, false otherwise.
+
+Since: 12.1.0
+*/
+ot_color_glyph_get_svg_document_index :: proc (face: ^hrfb.face_t, glyph: hrfb.codepoint_t,
+	svg_document_index: ^c.uint) -> hrfb.bool_t ---
 
 /*******************
 hb-ot-font — OpenType font implementation

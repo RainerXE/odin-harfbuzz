@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-07-26
 
 HARFBUZZ LICENSE
@@ -510,5 +510,59 @@ Returns:
 Since: 10.1.0
 */
 face_create_from_file_or_fail :: proc (file_name: cstring, index: c.uint)	-> ^face_t ---
+
+/*
+hb_face_t * hb_face_create_from_file_or_fail_using (const char *file_name, unsigned int index, const char *loader_name);
+
+A thin wrapper around the face loader functions registered with HarfBuzz. If loader_name is NULL or the empty string,
+the first available loader is used.
+
+For example, the FreeType ("ft") loader might be able to load WOFF and WOFF2 files if FreeType is built with those
+features, whereas the OpenType ("ot") loader will not.
+
+Inputs:
+- file_name:	A font filename
+- index:		The index of the face within the file
+- loader_name:	The name of the loader to use, or NULL. [nullable]
+Returns:
+- The new face object, or NULL if the file cannot be read or the loader fails to load the face. [transfer full]
+
+Since: 11.0.0
+*/
+
+face_create_from_file_or_fail_using :: proc (file_name: cstring, index: c.uint, loader_name: cstring) -> ^face_t ---
+
+/*
+hb_face_t * hb_face_create_or_fail_using (hb_blob_t *blob, unsigned int index, const char *loader_name);
+
+A thin wrapper around the face loader functions registered with HarfBuzz. If loader_name is NULL or
+the empty string, the first available loader is used.
+
+For example, the FreeType ("ft") loader might be able to load WOFF and WOFF2 files if FreeType is
+built with those features, whereas the OpenType ("ot") loader will not.
+
+Inputs:
+- blob:			hb_blob_t to work upon
+- index:		The index of the face within blob
+- loader_name:	The name of the loader to use, or NULL. [nullable]
+Returns:
+- The new face object, or NULL if the loader fails to load the face. [transfer full]
+
+Since: 11.0.0
+*/
+face_create_or_fail_using :: proc (blob: ^blob_t, index: c.uint, loader_name: cstring) -> ^face_t ---
+
+/*
+const char ** hb_face_list_loaders (void);
+
+Retrieves the list of face loaders supported by HarfBuzz.
+
+Returns:
+- a NULL-terminated array of supported face loaders constant strings. The returned array is owned
+		by HarfBuzz and should not be modified or freed. [transfer none][array zero-terminated=1]
+
+Since: 11.0.0
+*/
+face_list_loaders :: proc()	-> [^]cstring ---
 
 }

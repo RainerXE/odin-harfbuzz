@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-26, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-09-24
 
 HARFBUZZ LICENSE
@@ -1070,6 +1070,54 @@ layout_language_get_required_feature_index :: proc (face: ^hrfb.face_t, table_ta
 
 // NOT IN API?
 // HB_EXTERN hb_bool_t hb_ot_layout_table_find_script (hb_face_t *face, hb_tag_t table_tag, hb_tag_t script_tag, unsigned int *script_index /* OUT */);
-layout_table_find_script :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_tag: hrfb.tag_t, script_index: ^c.uint /* OUT */)	-> hrfb.bool_t ---
+layout_table_find_script :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t,
+	script_tag: hrfb.tag_t, script_index: ^c.uint /* OUT */)	-> hrfb.bool_t ---
+
+/*
+unsigned int hb_ot_shape_plan_get_feature_tags (hb_shape_plan_t *shape_plan,
+	unsigned int start_offset, unsigned int *tag_count, hb_tag_t *tags);
+
+Fetches the list of OpenType feature tags enabled for a shaping plan, if possible.
+
+Inputs:
+- shape_plan:	A shaping plan
+- start_offset:	The index of first feature to retrieve
+- tag_count:	Input = the maximum number of features to return; Output = the actual number of features returned (may be zero). [inout]
+- tags:			The array of enabled feature. [out][array length=tag_count]
+Returns:
+- Total number of feature tags.
+
+Since: 10.3.0
+*/
+ot_shape_plan_get_feature_tags :: proc (shape_plan: ^hrfb.shape_plan_t, start_offset: c.uint,
+	tag_count: ^c.uint, tags: ^hrfb.tag_t) -> c.uint ---
+
+/*
+hb_bool_t hb_ot_layout_lookup_collect_glyph_alternates(hb_face_t *face, unsigned  lookup_index,
+	hb_map_t *alternate_count, hb_map_t *alternate_glyphs);
+
+Collects alternates of glyphs from a given GSUB lookup index.
+
+For one-to-one GSUB glyph substitutions, this function collects the substituted glyph.
+
+For lookups that assign multiple alternates to a glyph, all alternate glyphs are collected.
+
+For other lookup types, nothing is performed and false is returned.
+
+The alternate_count mapping will contain the number of alternates for each glyph id. Upon entry, this mapping should contain the glyph ids as keys, and the number of alternates currently known for each glyph id as values.
+
+The alternate_glyphs mapping will contain the alternate glyph ids for each glyph id. The mapping is encoded in the following way, upon entry and after processing: If G is the glyph id, and A0, A1, ..., A(n-1) are the alternate glyph ids, the mapping will contain the following entries: (G + (i << 24)) -> A(i) for i = 0, 1, ..., n-1 where n is the number of alternates for G as per alternate_count.
+
+Inputs:
+- face:				a face.
+- lookup_index:		index of the feature lookup to query.
+- alternate_count:	mapping from glyph index to number of alternates for that glyph. [inout]
+- alternate_glyphs:	mapping from encoded glyph index and alternate index, to alternate glyph ids. [inout]
+Returns:
+- true if alternates were collected, false otherwise.
+
+Since: 12.1.0*/
+ot_layout_lookup_collect_glyph_alternates :: proc (face: ^hrfb.face_t, lookup_index: c.uint,
+	alternate_count: ^hrfb.map_t, alternate_glyphs: ^hrfb.map_t) -> hrfb.bool_t ---
 
 }

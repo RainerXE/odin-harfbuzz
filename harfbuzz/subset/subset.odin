@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-10-11
 
 HARFBUZZ LICENSE
@@ -94,7 +94,7 @@ subset_flags_t :: enum
 	SUBSET_FLAGS_NO_LAYOUT_CLOSURE			= 0x00000200,	// If set don't perform glyph closure on layout substitution rules (GSUB). Since: 7.2.0.
 	SUBSET_FLAGS_OPTIMIZE_IUP_DELTAS		= 0x00000400,	// If set perform IUP delta optimization on the remaining gvar table's deltas. Since: 8.5.0
 //#ifdef HB_EXPERIMENTAL_API
-	HB_SUBSET_FLAGS_IFTB_REQUIREMENTS       = 0x00000800,	// If set enforce requirements on the output subset to allow it to be used with incremental font transfer IFTB patches. Primarily, this forces all outline data to use long (32 bit) offsets. Since: EXPERIMENTAL
+	SUBSET_FLAGS_IFTB_REQUIREMENTS  	    = 0x00000800,	// If set enforce requirements on the output subset to allow it to be used with incremental font transfer IFTB patches. Primarily, this forces all outline data to use long (32 bit) offsets. Since: EXPERIMENTAL
 //#endif
 }
 
@@ -131,6 +131,63 @@ Contains information about how the subset operation will be executed. Such as ma
 new ones in the subset.
 */
 subset_plan_t :: struct	{}				// opaque structure
+
+/*
+typedef struct
+{
+	unsigned int width;
+	unsigned int position;
+	unsigned int objidx;
+} hb_subset_serialize_link_t;
+
+Represents a link between two objects in the object graph to be serialized.
+
+Members:
+unsigned int width;		offsetSize in bytes
+unsigned int position;	position of the offset field in bytes from beginning of subtable
+unsigned int objidx;	index of subtable
+
+Since: 10.2.0
+*/
+subset_serialize_link_t :: struct
+{
+	width:		c.uint,
+	position:	c.uint,
+	objidx:		c.uint
+};
+
+/*
+typedef struct
+{
+char *head;
+	char *tail;
+	unsigned int num_real_links;
+	hb_subset_serialize_link_t *real_links;
+	unsigned int num_virtual_links;
+	hb_subset_serialize_link_t *virtual_links;
+} hb_subset_serialize_object_t;
+
+Represents an object in the object graph to be serialized.
+
+Members:
+char *head;										start of object data
+- char *tail;									end of object data
+- unsigned int num_real_links;					number of offset field in the object
+- hb_subset_serialize_link_t *real_links;		array of offset info
+- unsigned int num_virtual_links;				number of objects that must be packed after current object in the final serialized order
+- hb_subset_serialize_link_t *virtual_links;	array of virtual link info
+
+Since: 10.2.0
+*/
+subset_serialize_object_t :: struct
+{
+	head:				^cstring,
+	tail:				^cstring,
+	num_real_links:		c.uint,
+	real_links: 		^subset_serialize_link_t,
+	num_virtual_links:	c.uint,
+	virtual_links:		^subset_serialize_link_t
+};
 
 @(default_calling_convention = "c", link_prefix = "hb_") foreign hb
 {
@@ -600,5 +657,62 @@ when HB_EXPERIMENTAL_API
 	subset_input_override_name_table :: proc (input: ^subset_input_t, name_id: ot_name_id_t, platform_id: c.uint,
 		encoding_id: c.uint, language_id: c.uint, name_str: cstring, str_len: c.int) -> hrbf.bool_t ---
 }
+
+/*
+hb_bool_t hb_subset_axis_range_from_string (const char *str, int len, float *axis_min_value,
+		float *axis_max_value, float *axis_def_value);
+
+Parses a string into a subset axis range(min, def, max). Axis positions string is in the format
+of min:def:max or min:max When parsing axis positions, empty values as meaning the existing
+value for that part E.g: :300:500 Specifies min = existing, def = 300, max = 500 In the output
+axis_range, if a value should be set to it's default value, then it will be set to NaN
+
+Inputs:
+- str:				a string to parse
+- len:				length of str , or -1 if str is NULL terminated
+- axis_min_value:	the axis min value to initialize with the parsed value. [out]
+- axis_max_value:	the axis max value to initialize with the parsed value. [out]
+- axis_def_value:	the axis default value to initialize with the parse value. [out]
+Returns:
+- true if str is successfully parsed, false otherwise
+
+Since: 10.2.0
+*/
+subset_axis_range_from_string :: proc (str: cstring, len: c.int, axis_min_value: ^c.float,
+	axis_max_value: ^c.float, axis_def_value: ^c.float) -> hrfb.bool_t ---
+
+/*
+void hb_subset_axis_range_to_string (hb_subset_input_t *input, hb_tag_t axis_tag, char *buf, unsigned  size);
+
+Converts an axis range into a NULL-terminated string in the format understood by
+hb_subset_axis_range_from_string(). The client in responsible for allocating big
+enough size for buf , 128 bytes is more than enough.
+
+Inputs:
+- input:	a hb_subset_input_t object.
+- axis_tag:	an axis to convert
+- buf:		output string. [array length=size][out caller-allocates]
+- size:		the allocated size of buf
+
+Since: 10.2.0
+*/
+subset_axis_range_to_string :: proc(input: ^subset_input_t, axis_tag: hrfb.tag_t, buf: cstring, size: c.uint) ---
+
+/*
+hb_blob_t * hb_subset_serialize_or_fail (hb_tag_t table_tag, hb_subset_serialize_object_t *hb_objects, unsigned  num_hb_objs);
+
+Given the input object graph info, repack a table to eliminate offset overflows and serialize it
+into a continuous array of bytes. A nullptr is returned if the serializing attempt fails. Table
+specific optimizations (eg. extension promotion in GSUB/GPOS) may be performed. Passing HB_TAG_NONE
+will disable table specific optimizations.
+
+Inpyts:
+- table_tag:	tag of the table being packed, needed to allow table specific optimizations.
+- hb_objects:	raw array of struct hb_subset_serialize_object_t, which provides object graph info
+- num_hb_objs:	number of hb_subset_serialize_object_t in the hb_objects array.
+
+Since: 10.2.0
+*/
+subset_serialize_or_fail :: proc (table_tag: hrfb.tag_t, hb_objects: ^subset_serialize_object_t, num_hb_objs: c.uint) -> ^hrfb.blob_t ---
 
 }

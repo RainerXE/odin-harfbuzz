@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-08-08
 
 HARFBUZZ LICENSE
@@ -1145,5 +1145,32 @@ Gets the custom palette color for color_index .
 Since: 7.0.0
 */
 paint_custom_palette_color :: proc (funcs: ^paint_funcs_t, paint_data: rawptr, color_index: c.uint, color: ^color_t)	-> bool_t ---
+
+/*
+void hb_paint_push_font_transform (hb_paint_funcs_t *funcs, void *paint_data, const hb_font_t *font);
+
+Push the transform reflecting the font's scale and slant settings onto the paint functions.
+
+Inputs:
+- funcs:		paint functions
+- paint_data:	associated data passed by the caller
+- font:			a font
+
+Since: 11.0.0
+*/
+paint_push_font_transform :: proc (funcs: ^paint_funcs_t, paint_data: rawptr, font: ^/*const*/font_t) ---
+
+/*
+void hb_paint_push_inverse_font_transform (hb_paint_funcs_t *funcs, void *paint_data, const hb_font_t *font);
+
+Push the inverse of the transform reflecting the font's scale and slant settings onto the paint functions.
+
+Inputs:
+- funcs:		paint functions
+- paint_data:	associated data passed by the caller
+- font:			a font
+
+Since: 11.0.0*/
+paint_push_inverse_font_transform :: proc (funcs: ^paint_funcs_t, paint_data: rawptr, font: ^/*const*/ font_t) ---
 
 }

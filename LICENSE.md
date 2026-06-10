@@ -1,6 +1,6 @@
 H a r f b u z z   l i b r a r y   b i n d i n g s
 
-Copyright (c) 2024, Maurizio M. Gavioli and contributors
+Copyright (c) 2024-2026, Maurizio M. Gavioli and contributors
 
 LICENSING ("2-Clause BSD License a.k.a. Simplified BSD License a.k.a. FreeBSD License")
 

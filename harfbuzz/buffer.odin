@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-07-24
 
 HARFBUZZ LICENSE
@@ -185,7 +185,7 @@ and retrieved using `buffer_set_segment_properties()` and
 //  void           *reserved1;
 //  void           *reserved2;
 //} hb_segment_properties_t;
-segment_properties_t :: struct
+segment_properties_t :: struct #packed
 {
 	direction	: direction_t,				// the `direction_t` of the buffer, see `buffer_set_direction()`.
 	script		: script_t,					// the `script_t` of the buffer, see `buffer_set_script()`.
@@ -207,7 +207,7 @@ SEGMENT_PROPERTIES_DEFAULT : segment_properties_t : {.DIRECTION_INVALID, .SCRIPT
  * The main structure holding the input text and its properties before shaping,
  * and output glyphs and their information after shaping.
  */
-buffer_t :: struct {}						// opaque structure
+buffer_t :: struct #packed {}						// opaque structure
 
 /*
 Flags for hb_buffer_t.
@@ -258,6 +258,7 @@ buffer_flags_t :: enum c.uint
 //  HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES	= 0,
 //  HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS	= 1,
 //  HB_BUFFER_CLUSTER_LEVEL_CHARACTERS		= 2,
+//  HB_BUFFER_CLUSTER_LEVEL_GRAPHEMES		= 3,
 //  HB_BUFFER_CLUSTER_LEVEL_DEFAULT = HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES
 //} hb_buffer_cluster_level_t;
 buffer_cluster_level_t :: enum c.uint
@@ -271,6 +272,11 @@ buffer_cluster_level_t :: enum c.uint
 													// into preceding base clusters. This allows HarfBuzz to perform additional operations like
 													// reorder sequences of adjacent marks. Return cluster values grouped into monotone order.
 	BUFFER_CLUSTER_LEVEL_CHARACTERS			= 2,	// Don't group cluster values.
+	BUFFER_CLUSTER_LEVEL_GRAPHEMES			= 3,	// non-base characters are merged into the cluster of the base character
+													// that precedes them. This is similar to the Unicode Grapheme Cluster
+													// algorithm, but it is not exactly the same. The output is not forced to
+													// be monotone. This is useful for clients that want to use HarfBuzz as a
+													// cheap implementation of the Unicode Grapheme Cluster algorithm.
 	BUFFER_CLUSTER_LEVEL_DEFAULT = BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES,	// Default cluster level, equal to HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES.
 }
 
@@ -344,12 +350,89 @@ Since: 1.1.3
 */
 buffer_message_func_t	:: #type proc "c" (buffer: ^buffer_t, font: ^font_t, message: cstring, user_data: rawptr)	-> bool_t
 
-@(default_calling_convention = "c", link_prefix = "hb_") foreign hb
+//******************
+// 'C' MACROS CHANGED INTO FUNCTIONS
+//******************
+
+/*
+#define HB_BUFFER_CLUSTER_LEVEL_IS_CHARACTERS(level) \
+	((bool) ((1u << (unsigned) (level)) & \
+		 ((1u << HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS) | \
+		  (1u << HB_BUFFER_CLUSTER_LEVEL_CHARACTERS))))
+
+Tests whether a cluster level does not group cluster values by graphemes. Requires that the level be valid.
+Parameters
+
+- level:	hb_buffer_cluster_level_t to test
+
+Since: 11.0.0
+*/
+BUFFER_CLUSTER_LEVEL_IS_CHARACTERS :: proc(level: uint) -> bool
 {
+	 return (
+		(1 << level) &
+		(	(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS) |
+			(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_CHARACTERS)
+		)
+	) != 0;
+}
+
+/*
+#define HB_BUFFER_CLUSTER_LEVEL_IS_GRAPHEMES(level) \
+	((bool) ((1u << (unsigned) (level)) & \
+		 ((1u << HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES) | \
+		  (1u << HB_BUFFER_CLUSTER_LEVEL_GRAPHEMES))))
+
+Tests whether a cluster level groups cluster values by graphemes. Requires that the level be valid.
+
+Parameters:
+- level:	hb_buffer_cluster_level_t to test
+
+Since: 11.0.0
+*/
+
+HB_BUFFER_CLUSTER_LEVEL_IS_GRAPHEMES :: proc (level: uint) -> bool
+{
+	return (
+		(1 << level) &
+		(
+			(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES) |
+			(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_GRAPHEMES)
+		)
+	) != 0;
+}
+
+/*
+#define HB_BUFFER_CLUSTER_LEVEL_IS_MONOTONE(level) \
+	((bool) ((1u << (unsigned) (level)) & \
+		 ((1u << HB_BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES) | \
+		  (1u << HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS))))
+
+Tests whether a cluster level groups cluster values into monotone order. Requires that the level be valid.
+
+Parameters:
+- level:	hb_buffer_cluster_level_t to test
+
+Since: 11.0.0
+*/
+
+HB_BUFFER_CLUSTER_LEVEL_IS_MONOTONE :: proc(level: uint) -> bool
+{
+	return (
+		(1 << level) &
+		(
+			(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_MONOTONE_GRAPHEMES) |
+			(1 << buffer_cluster_level_t.BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS)
+		)
+	) != 0;
+}
 
 //******************
 // FUNCTIONS
 //******************
+
+@(default_calling_convention = "c", link_prefix = "hb_") foreign hb
+{
 
 //*************
 // Since 0.9.2

@@ -28,7 +28,7 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-(c) 2024, Maurizio M. Gavioli and contributors
+(c) 2024-2026, Maurizio M. Gavioli and contributors
 author: Maurizio M. Gavioli, 2024-08-06
 
 HARFBUZZ LICENSE
@@ -503,6 +503,63 @@ code point. Glyph IDs must be returned in a hb_codepoint_t output parameter.
 */
 font_get_variation_glyph_func_t	:: #type proc(font: ^font_t, font_data: rawptr, unicode: codepoint_t,
 	variation_selector: codepoint_t, glyph: ^codepoint_t, user_data: rawptr)	-> bool_t
+
+/**
+typedef hb_bool_t (*hb_font_get_glyph_origins_func_t) (hb_font_t *font, void *font_data, unsigned int count,
+	const hb_codepoint_t *first_glyph, unsigned glyph_stride, hb_position_t *first_x, unsigned x_stride,
+	hb_position_t *first_y, unsigned y_stride, void *user_data);
+
+ A virtual method for the #hb_font_funcs_t of an #hb_font_t object.
+ 
+ This method should retrieve the (X,Y) coordinates (in scaled units) of the
+ origin for each requested glyph. Each coordinate value must be returned in
+ an #hb_position_t in the two output parameters.
+ 
+ Inputs:
+- font:			hb_font_t to work upon
+- font_data:	font user data pointer
+- first_glyph:	The first glyph ID to query
+- count:		number of glyphs to query
+- glyph_stride:	The stride between successive glyph IDs
+- first_x:		The first origin X coordinate retrieved [out]
+- x_stride:		The stride between successive origin X coordinates
+- first_y:		The first origin Y coordinate retrieved [out]
+- y_stride:		The stride between successive origin Y coordinates
+- user_data:	User data pointer passed by the caller
+Returns:
+- `true` if data found, `false` otherwise
+
+Since: 11.3.0
+*/
+font_get_glyph_origins_func_t :: #type proc (font: ^font_t, font_data: rawptr, count: c.uint,
+	first_glyph: ^/*const*/ codepoint_t, glyph_stride: c.uint, first_x: ^position_t, x_stride: c.uint,
+	first_y: ^position_t, y_stride: c.uint, user_data: rawptr) -> bool_t
+
+/*
+typedef hb_font_get_glyph_origins_func_t hb_font_get_glyph_h_origins_func_t;
+
+A virtual method for the #hb_font_funcs_t of an #hb_font_t object.
+
+This method should retrieve the (X,Y) coordinates (in scaled units) of the
+origin for requested glyph, for horizontal-direction text segments. Each
+coordinate must be returned in a the x/y #hb_position_t output parameters.
+
+Since: 11.3.0
+*/
+font_get_glyph_h_origins_func_t :: font_get_glyph_origins_func_t;
+
+/**
+typedef hb_font_get_glyph_origins_func_t hb_font_get_glyph_v_origins_func_t;
+
+A virtual method for the #hb_font_funcs_t of an #hb_font_t object.
+
+This method should retrieve the (X,Y) coordinates (in scaled units) of the
+origin for requested glyph, for vertical-direction text segments. Each
+coordinate must be returned in a the x/y #hb_position_t output parameters.
+
+Since: 11.3.0
+*/
+font_get_glyph_v_origins_func_t :: font_get_glyph_origins_func_t;
 
 //******************
 // FUNCTIONS
@@ -1864,5 +1921,120 @@ depending on the value of direction .
 Since: 1.1.3
 */
 font_get_extents_for_direction	:: proc(font: ^font_t, direction: direction_t, extents: ^font_extents_t)	---
+
+/*
+const char ** hb_font_list_funcs (void);
+
+Retrieves the list of font functions supported by HarfBuzz.
+
+Returns:
+- a NULL-terminated array of supported font functions constant strings. The returned array is owned
+		by HarfBuzz and should not be modified or freed. [transfer none][array zero-terminated=1]
+
+Since: 11.0.0
+*/
+font_list_funcs :: proc () -> [^]cstring ---
+
+/*
+hb_bool_t hb_font_set_funcs_using (hb_font_t *font, const char *name);
+
+Sets the font-functions structure to use for a font, based on the specified name.
+
+If name is NULL or the empty string, the default (first) functioning font-functions are used. This
+default can be changed by setting the HB_FONT_FUNCS environment variable to the name of the desired
+font-functions.
+
+Inputs:
+- font:	hb_font_t to work upon
+- name:	The name of the font-functions structure to use, or NULL
+Returns:
+- true if the font-functions was found and set, false otherwise
+
+Since: 11.0.0
+*/
+font_set_funcs_using :: proc (font: ^font_t, name: cstring) -> bool_t ---
+
+/*
+void hb_font_funcs_set_glyph_h_origins_func(hb_font_funcs_t *ffuncs,
+	hb_font_get_glyph_h_origins_func_t func, void *user_data, hb_destroy_func_t destroy);
+
+Sets the implementation function for hb_font_get_glyph_h_origins_func_t.
+
+Inputs:
+- ffuncs:		A font-function structure
+- func:			The callback function to assign. [closure user_data][destroy destroy][scope notified]
+- user_data:	Data to pass to func
+- destroy:		The function to call when user_data is not needed anymore. [nullable]
+
+Since: 11.3.0
+*/
+font_funcs_set_glyph_h_origins_func :: proc (ffuncs: ^font_funcs_t,
+	func: font_get_glyph_h_origins_func_t, user_data: rawptr, destroy: destroy_func_t) ---
+
+/*
+void hb_font_funcs_set_glyph_v_origins_func(hb_font_funcs_t *ffuncs,
+		hb_font_get_glyph_v_origins_func_t func, void *user_data, hb_destroy_func_t destroy);
+
+Sets the implementation function for hb_font_get_glyph_v_origins_func_t.
+
+Inputs:
+- ffuncs:		A font-function structure
+- func:			The callback function to assign. [closure user_data][destroy destroy][scope notified]
+- user_data:	Data to pass to func
+- destroy:		The function to call when user_data is not needed anymore. [nullable]
+
+Since: 11.3.0
+*/
+font_funcs_set_glyph_v_origins_func :: proc (ffuncs: ^font_funcs_t,
+		func: font_get_glyph_v_origins_func_t, user_data: rawptr, destroy: destroy_func_t) ---
+
+/*
+hb_bool_t hb_font_get_glyph_h_origins (hb_font_t *font, unsigned int count, const hb_codepoint_t *first_glyph,
+	unsigned  glyph_stride, hb_position_t *first_x, unsigned  x_stride, hb_position_t *first_y, unsigned  y_stride);
+
+Fetches the (X,Y) coordinates of the origin for requested glyph IDs in the specified font, for horizontal text segments.
+
+Inputs:
+- font:			hb_font_t to work upon
+- count:		The number of glyph IDs in the sequence queried
+- first_glyph:	The first glyph ID to query
+- glyph_stride:	The stride between successive glyph IDs
+- first_x:		The first X coordinate of the origin retrieved. [out]
+- x_stride:		The stride between successive X coordinates
+- first_y:		The first Y coordinate of the origin retrieved. [out]
+- y_stride:		The stride between successive Y coordinates
+Returns:
+- true if data found, false otherwise
+
+Since: 11.3.0
+*/
+font_get_glyph_h_origins :: proc (font: ^font_t, count: c.uint, first_glyph: ^/*const*/codepoint_t,
+	glyph_stride: c.uint, first_x: ^position_t, x_stride: c.uint, first_y: ^position_t, y_stride: c.uint) -> bool_t ---
+
+/*
+hb_bool_t hb_font_get_glyph_v_origins (hb_font_t *font, unsigned int count,
+	const hb_codepoint_t *first_glyph, unsigned  glyph_stride, hb_position_t *first_x,
+	unsigned  x_stride, hb_position_t *first_y, unsigned  y_stride);
+
+Fetches the (X,Y) coordinates of the origin for requested glyph IDs in the specified font, for vertical text segments.
+
+Inputs:
+- font:			hb_font_t to work upon
+- count:		The number of glyph IDs in the sequence queried
+- first_glyph:	The first glyph ID to query
+- glyph_stride:	The stride between successive glyph IDs
+	 
+
+- first_x:		The first X coordinate of the origin retrieved. [out]
+- x_stride:		The stride between successive X coordinates
+- first_y:		The first Y coordinate of the origin retrieved. [out]
+- y_stride:		The stride between successive Y coordinates
+Returns:
+- true if data found, false otherwise
+
+Since: 11.3.0
+*/
+font_get_glyph_v_origins :: proc (font: ^font_t, count: c.uint, first_glyph: ^/*const*/ codepoint_t,
+	glyph_stride: c.uint, first_x: ^position_t, x_stride: c.uint, first_y: ^position_t, y_stride: c.uint) -> bool_t ---
 
 }

@@ -4,25 +4,23 @@ Odin bindings for the HarfBuff library.
 
 The HarfBuzz API can be found at: https://harfbuzz.github.io/
 
-The API source code is derived from the `hb-*.h` files at: https://github.com/harfbuzz/harfbuzz/tree/main/src
+The API source code is derived from the `https://harfbuzz.github.io/harfbuzz-hb-*.html` at the site quoted above and from the `hb-*.h` files at: https://github.com/harfbuzz/harfbuzz/tree/main/src .
 
 ### Versions:
 
-- HarfBuzz version: 10.1.0
-- version of these bindings: 0.4.1.
+- HarfBuzz version: 12.1.0. HarfBuzz version 13.x and 14.x have already been published; as they introduce a lot of new code, I thought a sspecific, smaller, version to be useful. The newer HarfBuzz versions will be supported with separate binding versions soon.
+- version of these bindings: 12.1.0: from this version, the version number of these bindings is aligned with the HarfBuzz version number itself.
 
 ## Key Features:
 
-- Up to HarfBuzz version 10.1.0
-- Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file
-(but excluding `hb-deprecated.h`): these bindings are in the top level source code (`harfbuzz` directory).
+- Up to HarfBuzz version 12.1.0
+- Includes bindings for all the headers classified as "Core API" by the HarfBuzz API site and included in the main `hb.h` include file (but excluding `hb-deprecated.h`): these bindings are in the top level source code (`harfbuzz` directory).
 - In specific subdirectories includes the bindings for headers classified as "OpenType API", "Apple Advanced Typography API",
 "Style API" and Subset API" by the HarfBuzz API site.
 
 ## Limitations
 
-- Does not include the bindings for "Integration API" headers: as they required additional libraries, they will be probably dealt with later
-in some specific way.
+- Does not include the bindings for "Integration API" headers: as they required additional libraries, they will be probably dealt with later in some specific way.
 
 - **Does not include the HarfBuzz library itself**: static libraries are needed for Odin bindings.
 	- Linux distros usually include a more or less recent HarfBuzz version complete of dynamic and static library; if a more recent version is needed, it has to be compiled from sources;
@@ -36,11 +34,11 @@ in some specific way.
 This project is rather massive and almost impossible to test thoroughly: **errors and omissions are possible and even likely**,
 any correction and/or addition is welcome (see at the end under *Contributions*).
 
-Should an issue show up, the binding of each type and each C function defined be the original API is prefixed with a comment showing
-the original C definition (and notes), which can be used to check the correctness of the binding.
+Should an issue show up, the binding of each type and each C function defined be the original API is prefixed with a comment showing the original C definition (and notes), which can be used to check the correctness of the binding.
 
 ## Version history:
 
+- **12.1.0**: Update to HarfBuzz 12.1.0
 - **0.4.1**: Update to HarfBuzz 10.1.0; fix Windows static library imports
 - **0.4.0**: Update to HarfBuzz 10.0.1; fix Windows static library imports
 - **0.3.0**: Add "Apple Advanced Typography API", "Style API" and "Subset API"; small code cleanups.
