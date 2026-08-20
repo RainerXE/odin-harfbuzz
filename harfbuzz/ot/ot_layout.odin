@@ -42,13 +42,34 @@ From:	https://github.com/harfbuzz/harfbuzz/blob/main/src/hb-ot-layout.h
 
 package	harfbuzz_ot
 
-import 	"core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_ot "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_aat "extern/odin-harfbuzz/libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
 //import cm "./common"
 import hrfb ".."
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb_ot "../../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb_ot "system:harfbuzz"	}
 
 /*******************
 hb-ot-layout — OpenType Layout
@@ -187,8 +208,8 @@ Inputs:
 
 Since: 2.0.0
 */
-tags_from_script_and_language :: proc (script: hrfb.script_t, language: hrfb.language_t, script_count: ^c.uint, script_tags: [^]hrfb.tag_t,
-	language_count: ^c.uint, language_tags: [^]hrfb.tag_t)	---
+tags_from_script_and_language :: proc (script: hrfb.script_t, language: hrfb.language_t, script_count: ^u32, script_tags: [^]hrfb.tag_t,
+	language_count: ^u32, language_tags: [^]hrfb.tag_t)	---
 
 /*
 void hb_ot_tags_to_script_and_language (hb_tag_t script_tag, hb_tag_t language_tag, hb_script_t *script, hb_language_t *language);
@@ -262,8 +283,8 @@ Inputs:
 
 Since: 8.1.0
 */
-layout_collect_features_map :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, feature_map: ^hrfb.map_t)	---
+layout_collect_features_map :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, feature_map: ^hrfb.map_t)	---
 
 /*
 unsigned int hb_ot_layout_feature_get_characters (hb_face_t *face, hb_tag_t table_tag, unsigned int feature_index,
@@ -283,8 +304,8 @@ Returns:
 
 Since: 2.0.0
 */
-layout_feature_get_characters :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, feature_index: c.uint, start_offset: c.uint,
-	char_count: ^c.uint, characters: [^]hrfb.codepoint_t)	-> c.uint ---
+layout_feature_get_characters :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, feature_index: u32, start_offset: u32,
+	char_count: ^u32, characters: [^]hrfb.codepoint_t)	-> u32 ---
 
 /*
 unsigned int hb_ot_layout_feature_get_lookups (hb_face_t *face, hb_tag_t table_tag, unsigned int feature_index,
@@ -305,8 +326,8 @@ Returns:
 
 Since: 0.9.7
 */
-layout_feature_get_lookups :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, feature_index: c.uint, start_offset: c.uint,
-	lookup_count: ^c.uint, lookup_indexes: [^]c.uint)	-> c.uint ---
+layout_feature_get_lookups :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, feature_index: u32, start_offset: u32,
+	lookup_count: ^u32, lookup_indexes: [^]u32)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_feature_get_name_ids (hb_face_t *face, hb_tag_t table_tag, unsigned int feature_index,
@@ -329,8 +350,8 @@ Returns:
 
 Since: 2.0.0
 */
-layout_feature_get_name_ids :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, feature_index: c.uint, label_id: ^name_id_t,
-	tooltip_id: ^name_id_t, sample_id: ^name_id_t, num_named_parameters: ^c.uint, first_param_id: ^name_id_t)	-> hrfb.bool_t ---
+layout_feature_get_name_ids :: proc (face: hrfb.face_t, table_tag: hrfb.tag_t, feature_index: u32, label_id: ^name_id_t,
+	tooltip_id: ^name_id_t, sample_id: ^name_id_t, num_named_parameters: ^u32, first_param_id: ^name_id_t)	-> hrfb.bool_t ---
 
 /*
 unsigned int hb_ot_layout_feature_with_variations_get_lookups (hb_face_t *face, hb_tag_t table_tag,
@@ -353,8 +374,8 @@ Returns:
 
 Since: 1.4.0
 */
-layout_feature_with_variations_get_lookups :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, feature_index: c.uint,
-	variations_index: c.uint, start_offset: c.uint, lookup_count: ^c.uint, lookup_indexes: [^]c.uint)	-> c.uint ---
+layout_feature_with_variations_get_lookups :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, feature_index: u32,
+	variations_index: u32, start_offset: u32, lookup_count: ^u32, lookup_indexes: [^]u32)	-> u32 ---
 
 /*
 unsigned int hb_ot_layout_get_attach_points (hb_face_t *face, hb_codepoint_t glyph, unsigned int start_offset,
@@ -374,7 +395,7 @@ Inputs:
 Returns:
 - Total number of attachment points for glyph.
 */
-layout_get_attach_points :: proc (face: ^hrfb.face_t, glyph: hrfb.codepoint_t, start_offset: c.uint, point_count: ^c.uint, point_array: [^]c.uint)	-> c.uint ---
+layout_get_attach_points :: proc (face: ^hrfb.face_t, glyph: hrfb.codepoint_t, start_offset: u32, point_count: ^u32, point_array: [^]u32)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_get_font_extents (hb_font_t *font, hb_direction_t direction, hb_tag_t script_tag,
@@ -576,7 +597,7 @@ Returns:
 - otal number of ligature caret positions for glyph.
 */
 layout_get_ligature_carets :: proc (font: ^hrfb.font_t, direction: hrfb.direction_t, glyph: hrfb.codepoint_t,
-	start_offset: c.uint, caret_count: ^c.uint, caret_array: [^]hrfb.position_t)	-> c.uint ---
+	start_offset: u32, caret_count: ^u32, caret_array: [^]hrfb.position_t)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_get_size_params (hb_face_t *face, unsigned int *design_size, unsigned int *subfamily_id,
@@ -601,8 +622,8 @@ Returns:
 
 Since: 0.9.10
 */
-layout_get_size_params :: proc (face: ^hrfb.face_t, design_size: ^c.uint, subfamily_id: ^c.uint,
-	subfamily_name_id: name_id_t, range_start: ^c.uint, range_end: ^c.uint)	-> hrfb.bool_t ---
+layout_get_size_params :: proc (face: ^hrfb.face_t, design_size: ^u32, subfamily_id: ^u32,
+	subfamily_name_id: name_id_t, range_start: ^u32, range_end: ^u32)	-> hrfb.bool_t ---
 
 /*
 hb_bool_t hb_ot_layout_has_glyph_classes (hb_face_t *face);
@@ -661,8 +682,8 @@ Returns:
 
 Since: 0.6.0
 */
-layout_language_find_feature :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, feature_tag: hrfb.tag_t, feature_index: ^hrfb.tag_t)	-> hrfb.bool_t ---
+layout_language_find_feature :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, feature_tag: hrfb.tag_t, feature_index: ^hrfb.tag_t)	-> hrfb.bool_t ---
 
 /*
 unsigned int hb_ot_layout_language_get_feature_indexes (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -684,8 +705,8 @@ Returns:
 
 Since: 0.6.0
 */
-layout_language_get_feature_indexes :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, start_offset: c.uint, feature_count: ^c.uint, feature_indexes: [^] c.uint)	-> c.uint ---
+layout_language_get_feature_indexes :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, start_offset: u32, feature_count: ^u32, feature_indexes: [^] u32)	-> u32 ---
 
 /*
 unsigned int hb_ot_layout_language_get_feature_tags (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -707,8 +728,8 @@ Returns:
 
 Since: 0.6.0
 */
-layout_language_get_feature_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, start_offset: c.uint, feature_count: ^c.uint, feature_tags: [^] hrfb.tag_t)	-> c.uint ---
+layout_language_get_feature_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, start_offset: u32, feature_count: ^u32, feature_tags: [^] hrfb.tag_t)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_language_get_required_feature (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -728,8 +749,8 @@ Returns:
 
 Since: 0.9.30
 */
-layout_language_get_required_feature :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, feature_index: ^c.uint, feature_tag: [^] hrfb.tag_t)	-> hrfb.bool_t ---
+layout_language_get_required_feature :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, feature_index: ^u32, feature_tag: [^] hrfb.tag_t)	-> hrfb.bool_t ---
 
 /*
 void hb_ot_layout_lookup_collect_glyphs (hb_face_t *face, hb_tag_t table_tag, unsigned int lookup_index,
@@ -748,7 +769,7 @@ Inputs:
 
 Since: 0.9.7
 */
-layout_lookup_collect_glyphs :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, lookup_index: c.uint,
+layout_lookup_collect_glyphs :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, lookup_index: u32,
 	glyphs_before: [^]hrfb.set_t, glyphs_input: [^]hrfb.set_t, glyphs_after: [^]hrfb.set_t, glyphs_output: [^]hrfb.set_t)	---
 
 /*
@@ -769,8 +790,8 @@ Returns:
 
 Since: 2.6.8
 */
-layout_lookup_get_glyph_alternates :: proc (face: ^hrfb.face_t,  lookup_index: c.uint, glyph: hrfb.codepoint_t,
-	 start_offset: c.uint, alternate_count: ^c.uint, alternate_glyphs: [^] hrfb.codepoint_t)	-> c.uint ---
+layout_lookup_get_glyph_alternates :: proc (face: ^hrfb.face_t,  lookup_index: u32, glyph: hrfb.codepoint_t,
+	 start_offset: u32, alternate_count: ^u32, alternate_glyphs: [^] hrfb.codepoint_t)	-> u32 ---
 
 /*
 hb_position_t hb_ot_layout_lookup_get_optical_bound (hb_font_t *font, unsigned  lookup_index, hb_direction_t direction,
@@ -788,7 +809,7 @@ Returns:
 
 Since: 5.3.0
 */
-layout_lookup_get_optical_bound :: proc (font: ^hrfb.font_t, lookup_index: c.uint, direction: hrfb.direction_t,
+layout_lookup_get_optical_bound :: proc (font: ^hrfb.font_t, lookup_index: u32, direction: hrfb.direction_t,
 	glyph: hrfb.codepoint_t)	-> hrfb.position_t ---
 
 /*
@@ -803,7 +824,7 @@ Inputs:
 
 Since: 0.9.7
 */
-layout_lookup_substitute_closure :: proc (face: ^hrfb.face_t, lookup_index: c.uint, glyphs: [^]hrfb.set_t)	---
+layout_lookup_substitute_closure :: proc (face: ^hrfb.face_t, lookup_index: u32, glyphs: [^]hrfb.set_t)	---
 
 /*
 void hb_ot_layout_lookups_substitute_closure (hb_face_t *face, const hb_set_t *lookups, hb_set_t *glyphs);
@@ -836,8 +857,8 @@ Returns:
 
 Since: 0.9.7
 */
-layout_lookup_would_substitute :: proc (face: ^hrfb.face_t, lookup_index: c.uint, glyphs: /*const*/ ^hrfb.codepoint_t,
-	glyphs_length: c.uint, zero_context: hrfb.bool_t)	-> hrfb.bool_t ---
+layout_lookup_would_substitute :: proc (face: ^hrfb.face_t, lookup_index: u32, glyphs: /*const*/ ^hrfb.codepoint_t,
+	glyphs_length: u32, zero_context: hrfb.bool_t)	-> hrfb.bool_t ---
 
 /*
 hb_bool_t hb_ot_layout_script_find_language (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -859,8 +880,8 @@ Returns:
 Since: 0.6.0
 */
 @(deprecated="'layout_script_find_language()' deprecated")
-layout_script_find_language :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_tag: hrfb.tag_t, language_index: ^c.uint)	-> hrfb.bool_t ---
+layout_script_find_language :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_tag: hrfb.tag_t, language_index: ^u32)	-> hrfb.bool_t ---
 
 /*
 unsigned int hb_ot_layout_script_get_language_tags (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -881,8 +902,8 @@ Returns:
 
 Since: 0.6.0
 */
-layout_script_get_language_tags :: proc (face:^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	start_offset: c.uint, language_count: ^c.uint, language_tags: [^]hrfb.tag_t)	-> c.uint ---
+layout_script_get_language_tags :: proc (face:^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	start_offset: u32, language_count: ^u32, language_tags: [^]hrfb.tag_t)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_script_select_language (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -905,8 +926,8 @@ Returns:
 
 Since: 2.0.0
 */
-layout_script_select_language :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_count: c.uint, language_tags: /*const*/ [^]hrfb.tag_t, language_index: ^c.uint)	-> hrfb.bool_t ---
+layout_script_select_language :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_count: u32, language_tags: /*const*/ [^]hrfb.tag_t, language_index: ^u32)	-> hrfb.bool_t ---
 
 /*
 hb_bool_t hb_ot_layout_script_select_language2 (hb_face_t *face, hb_tag_t table_tag, unsigned int script_index,
@@ -931,8 +952,8 @@ Returns:
 
 Since: 7.0.0
 */
-layout_script_select_language2 :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint, language_count: c.uint,
-	language_tags: /*const*/ [^]hrfb.tag_t, language_index: ^c.uint, chosen_language: ^hrfb.tag_t)	-> hrfb.bool_t ---
+layout_script_select_language2 :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32, language_count: u32,
+	language_tags: /*const*/ [^]hrfb.tag_t, language_index: ^u32, chosen_language: ^hrfb.tag_t)	-> hrfb.bool_t ---
 
 /*
 hb_bool_t hb_ot_layout_table_find_feature_variations (hb_face_t *face, hb_tag_t table_tag, const int *coords,
@@ -951,8 +972,8 @@ Returns:
 
 Since: 1.4.0
 */
-layout_table_find_feature_variations :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, coords: /*const*/ [^]c.int,
-	num_coords: c.uint, variations_index: [^]c.uint)	-> hrfb.bool_t ---
+layout_table_find_feature_variations :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, coords: /*const*/ [^]i32,
+	num_coords: u32, variations_index: [^]u32)	-> hrfb.bool_t ---
 
 /*
 unsigned int hb_ot_layout_table_get_feature_tags (hb_face_t *face, hb_tag_t table_tag, unsigned int start_offset,
@@ -972,8 +993,8 @@ Returns:
 
 Since: 0.6.0
 */
-layout_table_get_feature_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, start_offset: c.uint,
-	feature_count: ^c.uint, feature_tags: [^]hrfb.tag_t)	-> c.uint ---
+layout_table_get_feature_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, start_offset: u32,
+	feature_count: ^u32, feature_tags: [^]hrfb.tag_t)	-> u32 ---
 
 /*
 unsigned int hb_ot_layout_table_get_script_tags (hb_face_t *face, hb_tag_t table_tag, unsigned int start_offset,
@@ -991,8 +1012,8 @@ Inputs:
 Returns:
 - Total number of script tags.
 */
-layout_table_get_script_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, start_offset: c.uint,
-	script_count: ^c.uint, script_tags: [^]hrfb.tag_t)	-> c.uint ---
+layout_table_get_script_tags :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, start_offset: u32,
+	script_count: ^u32, script_tags: [^]hrfb.tag_t)	-> u32 ---
 
 /*
 unsigned int hb_ot_layout_table_get_lookup_count (hb_face_t *face, hb_tag_t table_tag);
@@ -1007,7 +1028,7 @@ Returns:
 
 Since: 0.9.22
 */
-layout_table_get_lookup_count :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t)	-> c.uint ---
+layout_table_get_lookup_count :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_layout_table_select_script (hb_face_t *face, hb_tag_t table_tag, unsigned int script_count,
@@ -1031,8 +1052,8 @@ Returns:
 
 Since: 2.0.0
 */
-layout_table_select_script :: proc(face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_count: c.uint,
-	script_tags: /*const*/ [^]hrfb.tag_t, script_index: ^c.uint, chosen_script: ^hrfb.tag_t)	-> hrfb.bool_t ---
+layout_table_select_script :: proc(face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_count: u32,
+	script_tags: /*const*/ [^]hrfb.tag_t, script_index: ^u32, chosen_script: ^hrfb.tag_t)	-> hrfb.bool_t ---
 
 /*
 void hb_ot_shape_plan_collect_lookups (hb_shape_plan_t *shape_plan, hb_tag_t table_tag, hb_set_t *lookup_indexes);
@@ -1065,11 +1086,11 @@ Returns:
 
 Since: 0.6.0
 */
-layout_language_get_required_feature_index :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: c.uint,
-	language_index: c.uint, feature_index: ^c.uint)	-> hrfb.bool_t ---
+layout_language_get_required_feature_index :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_index: u32,
+	language_index: u32, feature_index: ^u32)	-> hrfb.bool_t ---
 
 // NOT IN API?
 // HB_EXTERN hb_bool_t hb_ot_layout_table_find_script (hb_face_t *face, hb_tag_t table_tag, hb_tag_t script_tag, unsigned int *script_index /* OUT */);
-layout_table_find_script :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_tag: hrfb.tag_t, script_index: ^c.uint /* OUT */)	-> hrfb.bool_t ---
+layout_table_find_script :: proc (face: ^hrfb.face_t, table_tag: hrfb.tag_t, script_tag: hrfb.tag_t, script_index: ^u32 /* OUT */)	-> hrfb.bool_t ---
 
 }

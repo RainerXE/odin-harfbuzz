@@ -54,11 +54,34 @@ Most client programs will not need to deal with shape plans directly.
 
 package	harfbuzz
 
-import "core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_ot "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_aat "extern/odin-harfbuzz/libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
+
 
 // TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
 
 //******************
 // TYPES
@@ -100,7 +123,7 @@ Constructs a shaping plan for a combination of face, user_features, props, and s
 Since: 0.9.7
 */
 shape_plan_create :: proc (face: ^face_t, props: /*const*/ ^segment_properties_t,
-	user_features: /*const*/ ^feature_t, num_user_features: c.uint, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
+	user_features: /*const*/ ^feature_t, num_user_features: u32, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
 
 /*
 hb_shape_plan_t * hb_shape_plan_create_cached (hb_face_t *face, const hb_segment_properties_t *props,
@@ -118,7 +141,7 @@ Creates a cached shaping plan suitable for reuse, for a combination of face , us
 Since: 0.9.7
 */
 shape_plan_create_cached :: proc (face: ^face_t, props: /*const*/ ^segment_properties_t,
-	user_features: /*const*/ ^feature_t, num_user_features: c.uint, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
+	user_features: /*const*/ ^feature_t, num_user_features: u32, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
 
 /*
 hb_shape_plan_t * hb_shape_plan_create2 (hb_face_t *face, const hb_segment_properties_t *props,
@@ -139,7 +162,7 @@ The variable-font version of hb_shape_plan_create. Constructs a shaping plan for
 Since: 1.4.0
 */
 shape_plan_create2 :: proc (face: ^face_t, props: /*const*/ ^segment_properties_t, user_features: /*const*/ ^feature_t,
-	num_user_features: c.uint, coords: /*const*/ ^c.int, num_coords: c.uint, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
+	num_user_features: u32, coords: /*const*/ ^i32, num_coords: u32, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
 
 /*
 hb_shape_plan_t * hb_shape_plan_create_cached2 (hb_face_t *face, const hb_segment_properties_t *props,
@@ -161,7 +184,7 @@ combination of face, user_features, props, and shaper_list, plus the variation-s
 Since: 1.4.0
 */
 shape_plan_create_cached2 :: proc (face: ^face_t, props: /*const*/ ^segment_properties_t, user_features: /*const*/ ^feature_t,
-	num_user_features: c.uint, coords: /*const*/ ^c.int, num_coords: c.uint, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
+	num_user_features: u32, coords: /*const*/ ^i32, num_coords: u32, shaper_list: /*const*/ ^cstring)	-> ^shape_plan_t ---
 
 /*
 hb_shape_plan_t * hb_shape_plan_get_empty (void);
@@ -243,7 +266,7 @@ Executes the given shaping plan on the specified buffer, using the given font an
 Since: 0.9.7
 */
 shape_plan_execute :: proc (shape_plan: ^shape_plan_t, font: ^font_t, buffer: ^buffer_t, features: /*const*/ ^feature_t,
-	num_features: c.uint)	-> bool_t ---
+	num_features: u32)	-> bool_t ---
 
 /*
 const char * hb_shape_plan_get_shaper (hb_shape_plan_t *shape_plan);

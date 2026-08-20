@@ -42,13 +42,36 @@ From:	https://github.com/harfbuzz/harfbuzz/blob/main/src/hb-subset.h
 
 package	harfbuzz_subset
 
+when ODIN_OS == .Windows {
+    foreign import hb "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_ot "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_aat "extern/odin-harfbuzz/libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
 import 	"core:c"
 //import cm "./common"
 import hrfb ".."
 
 // TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
 
 HB_EXPERIMENTAL_API :: #config(HB_EXPERIMENTAL_API, false)
 

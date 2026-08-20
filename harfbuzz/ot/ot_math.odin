@@ -42,13 +42,35 @@ From:	https://github.com/harfbuzz/harfbuzz/blob/main/src/hb-ot-math.h
 
 package	harfbuzz_ot
 
-import 	"core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_ot "extern/odin-harfbuzz/libs/harfbuzz.lib"
+    foreign import hb_aat "extern/odin-harfbuzz/libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
+
 //import cm "./common"
 import hrfb ".."
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb_ot "../../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb_ot "system:harfbuzz"	}
 
 /*******************
 hb-ot-math — OpenType Math information
@@ -341,8 +363,8 @@ Returns:
 
 Since: 3.4.0
 */
-math_get_glyph_kernings :: proc (font: ^hrfb.font_t, glyph: hrfb.codepoint_t, kern: math_kern_t, start_offset: c.uint,
-	entries_count: ^c.uint, kern_entries: [^]math_kern_entry_t)	-> c.uint ---
+math_get_glyph_kernings :: proc (font: ^hrfb.font_t, glyph: hrfb.codepoint_t, kern: math_kern_t, start_offset: u32,
+	entries_count: ^u32, kern_entries: [^]math_kern_entry_t)	-> u32 ---
 
 /*
 hb_bool_t hb_ot_math_is_glyph_extended_shape (hb_face_t *face, hb_codepoint_t glyph);
@@ -382,7 +404,7 @@ Returns:
 Since: 1.3.3
 */
 math_get_glyph_variants :: proc (font: ^hrfb.font_t, glyph: hrfb.codepoint_t, direction: hrfb.direction_t,
-	start_offset: c.uint, variants_count: ^c.uint, variants: [^]math_glyph_variant_t)	-> c.uint ---
+	start_offset: u32, variants_count: ^u32, variants: [^]math_glyph_variant_t)	-> u32 ---
 
 /*
 hb_position_t hb_ot_math_get_min_connector_overlap (hb_font_t *font, hb_direction_t direction);
@@ -425,7 +447,7 @@ Returns:
 
 Since: 1.3.3
 */
-math_get_glyph_assembly :: proc (font: ^hrfb.font_t, glyph: hrfb.codepoint_t, direction: hrfb.direction_t, start_offset: c.uint,
-	parts_count: ^c.uint, parts: [^]math_glyph_part_t, italics_correction: ^hrfb.position_t)	-> c.uint ---
+math_get_glyph_assembly :: proc (font: ^hrfb.font_t, glyph: hrfb.codepoint_t, direction: hrfb.direction_t, start_offset: u32,
+	parts_count: ^u32, parts: [^]math_glyph_part_t, italics_correction: ^hrfb.position_t)	-> u32 ---
 
 }
