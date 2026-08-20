@@ -1,0 +1,2 @@
+/opt/homebrew/Cellar/emscripten/5.0.7/libexec/emar qc libharfbuzz.a CMakeFiles/harfbuzz.dir/src/harfbuzz.cc.o
+/opt/homebrew/Cellar/emscripten/5.0.7/libexec/emranlib libharfbuzz.a

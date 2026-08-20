@@ -1,0 +1,13 @@
+prefix=/opt/homebrew/Cellar/emscripten/5.0.4/libexec/cache/sysroot
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: harfbuzz
+Description: HarfBuzz text shaping library
+Version: 10.1.0
+
+Libs: -L${libdir} -lharfbuzz
+Libs.private: -lm -pthread
+Requires.private: 
+Cflags: -I${includedir}/harfbuzz

@@ -1,0 +1,7 @@
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/harfbuzz.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/edit_cache.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/rebuild_cache.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/list_install_components.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/install.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/install/local.dir
+/Users/rainer/Development/MyODIN/RuiShin/vendor-local/odin-harfbuzz/harfbuzz-wasm-build/harfbuzz-10.1.0/wasm_build/CMakeFiles/install/strip.dir
