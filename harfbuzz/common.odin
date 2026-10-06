@@ -44,7 +44,35 @@ From:	https://github.com/harfbuzz/harfbuzz/blob/main/src/hb-common.h
 
 package harfbuzz
 
-import "core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "../libs/harfbuzz.lib"
+    foreign import hb_ot "../libs/harfbuzz.lib"
+    foreign import hb_aat "../libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
+
+
+
+
 
 //******************
 // TYPES
@@ -55,7 +83,7 @@ import "core:c"
  * 
  * Data type for booleans.
  **/
-bool_t	:: distinct c.int
+bool_t	:: distinct i32
 
 /**
  * typedef uint32_t hb_codepoint_t;
@@ -118,7 +146,7 @@ typedef union _hb_var_num_t {
 
 var_num_t :: struct #raw_union
 {
-  f:	c.float,
+  f:	f32,
   u32:	u32,
   i32:	i32,
   u16:	[2]u16,
@@ -198,7 +226,7 @@ typedef enum {
  * A segment can also be tested for horizontal or vertical orientation (irrespective
  * of specific direction) with HB_DIRECTION_IS_HORIZONTAL() or HB_DIRECTION_IS_VERTICAL().
  */
-direction_t :: enum c.uint
+direction_t :: enum u32
 {
 	DIRECTION_INVALID	= 0,			// Initial, unset direction.
 	DIRECTION_LTR		= 4,			// Text is set horizontally from left to right.
@@ -211,37 +239,37 @@ direction_t :: enum c.uint
  * #define HB_DIRECTION_IS_VALID(dir)	((((unsigned int) (dir)) & ~3U) == 4)
  * Tests whether a text direction is valid.
  **/
-DIRECTION_IS_VALID		:: proc(dir: direction_t)	-> bool	{	return (c.uint(dir) &~ 3 ) == 4	}
+DIRECTION_IS_VALID		:: proc(dir: direction_t)	-> bool	{	return (u32(dir) &~ 3 ) == 4	}
 
 /**
  * #define HB_DIRECTION_IS_HORIZONTAL(dir)	((((unsigned int) (dir)) & ~1U) == 4)
  * Tests whether a text direction is horizontal. Requires that the direction be valid.
  **/
-DIRECTION_IS_HORIZONTAL	:: proc(dir: direction_t)	-> bool	{	return ( (c.uint(dir) &~ 1) == 4)	}
+DIRECTION_IS_HORIZONTAL	:: proc(dir: direction_t)	-> bool	{	return ( (u32(dir) &~ 1) == 4)	}
 
 /**
  * #define HB_DIRECTION_IS_VERTICAL(dir)	((((unsigned int) (dir)) & ~1U) == 6)
  * Tests whether a text direction is vertical. Requires that the direction be valid.
  **/
-DIRECTION_IS_VERTICAL	:: proc(dir: direction_t)	-> bool	{	return ( (c.uint(dir) &~ 1) == 6)	}
+DIRECTION_IS_VERTICAL	:: proc(dir: direction_t)	-> bool	{	return ( (u32(dir) &~ 1) == 6)	}
 
 /**
  * #define HB_DIRECTION_IS_FORWARD(dir)	((((unsigned int) (dir)) & ~2U) == 4)
  * Tests whether a text direction moves forward (from left to right, or from top to bottom). Requires that the direction be valid.
  **/
-DIRECTION_IS_FORWARD	:: proc(dir: direction_t)	-> bool	{	return ( (c.uint(dir) &~ 2) == 4)	}
+DIRECTION_IS_FORWARD	:: proc(dir: direction_t)	-> bool	{	return ( (u32(dir) &~ 2) == 4)	}
 
 /**
  * #define HB_DIRECTION_IS_BACKWARD(dir)	((((unsigned int) (dir)) & ~2U) == 5)
  * Tests whether a text direction moves backward (from right to left, or from bottom to top). Requires that the direction be valid.
  **/
-DIRECTION_IS_BACKWARD	:: proc(dir: direction_t)	-> bool	{	return ( (c.uint(dir) &~ 2) == 5)	}
+DIRECTION_IS_BACKWARD	:: proc(dir: direction_t)	-> bool	{	return ( (u32(dir) &~ 2) == 5)	}
 
 /**
  * #define HB_DIRECTION_REVERSE(dir)	((hb_direction_t) (((unsigned int) (dir)) ^ 1))
  * Reverses a text direction. Requires that the direction be valid.
  **/
-DIRECTION_REVERSE		:: proc(dir: direction_t)	-> direction_t	{ return  direction_t(c.uint(dir) ~ c.uint(1) )	}
+DIRECTION_REVERSE		:: proc(dir: direction_t)	-> direction_t	{ return  direction_t(u32(dir) ~ u32(1) )	}
 
 /**
  * typedef const struct hb_language_impl_t *hb_language_t;
@@ -513,14 +541,14 @@ destroy_func_t :: #type proc(user_data: rawptr)
  *
  * Special setting for #hb_feature_t.start to apply the feature from the start of the buffer.
  */
-FEATURE_GLOBAL_START : c.int : 0
+FEATURE_GLOBAL_START : i32 : 0
 
 /**
  * #define HB_FEATURE_GLOBAL_END	((unsigned int) -1)
  *
  * Special setting for #hb_feature_t.end to apply the feature from to the end of the buffer.
  */
-FEATURE_GLOBAL_END : c.int : -1
+FEATURE_GLOBAL_END : i32 : -1
 
 /**
 typedef struct hb_feature_t {
@@ -546,8 +574,8 @@ feature_t :: struct
 {
   tag	: tag_t,
   value	: u32,
-  start	: c.uint,
-  end	: c.uint
+  start	: u32,
+  end	: u32
 }
 
 /**
@@ -564,7 +592,7 @@ typedef struct hb_variation_t {
 variation_t :: struct
 {
 	tag		: tag_t,
-	value	: c.float
+	value	: f32
 }
 
 /**
@@ -642,9 +670,6 @@ style_tag_t :: enum
 // FUNCTIONS
 //******************
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
 
 @(default_calling_convention = "c", link_prefix = "hb_") foreign hb
 {
@@ -658,7 +683,7 @@ will be padded with spaces. Longer input strings will be truncated.
 - len		Length of str , or -1 if it is NULL-terminated
 - Returns	The hb_tag_t corresponding to str
 */
-tag_from_string			:: proc(str: cstring, len: c.int)	-> tag_t ---
+tag_from_string			:: proc(str: cstring, len: i32)	-> tag_t ---
 
 /*
 HB_EXTERN void hb_tag_to_string (hb_tag_t tag, char *buf);
@@ -679,7 +704,7 @@ Unmatched strings will return HB_DIRECTION_INVALID.
 - len		Length of str , or -1 if it is NULL-terminated
 - Returns	The hb_direction_t matching str
 */
-direction_from_string	:: proc(str: cstring, len: c.int)	-> direction_t ---
+direction_from_string	:: proc(str: cstring, len: i32)	-> direction_t ---
 
 /*
 HB_EXTERN const char * hb_direction_to_string (hb_direction_t direction);
@@ -698,7 +723,7 @@ Converts str representing a BCP 47 language tag to the corresponding hb_language
 - len		length of the str , or -1 if it is NULL-terminated.
 - Returns	The hb_language_t corresponding to the BCP 47 language tag. [transfer none]
 */
-language_from_string	:: proc(str: cstring, len: c.int)	-> language_t ---
+language_from_string	:: proc(str: cstring, len: i32)	-> language_t ---
 
 /*
 HB_EXTERN const char * hb_language_to_string (hb_language_t language);
@@ -755,7 +780,7 @@ Shorthand for hb_tag_from_string() then hb_script_from_iso15924_tag().
 - len		length of the str , or -1 if it is NULL-terminated.
 - Returns	An hb_script_t corresponding to the ISO 15924 tag.
 */
-script_from_string				:: proc(str: cstring, len: c.int)	-> script_t ---
+script_from_string				:: proc(str: cstring, len: i32)	-> script_t ---
 /*
 hb_direction_t hb_script_get_horizontal_direction (hb_script_t script);
 
@@ -799,7 +824,7 @@ aalt[3:5]=2 2		3		5	Turn 2nd alternate on for range
 - feature	the hb_feature_t to initialize with the parsed values. [out]
 - Returns	true if str is successfully parsed, false otherwise
 */
-feature_from_string		:: proc(str: cstring, len: c.int, feature: ^feature_t)	-> bool_t ---
+feature_from_string		:: proc(str: cstring, len: i32, feature: ^feature_t)	-> bool_t ---
 
 /*
 HB_EXTERN void hb_feature_to_string (hb_feature_t *feature, char *buf, unsigned int size);
@@ -809,7 +834,7 @@ Converts a hb_feature_t into a NULL-terminated string in the format understood b
 - buf		output string. [array length=size][out]
 - size		the allocated size of buf 
 */
-feature_to_string		:: proc(feature: ^feature_t, buf: [^]u8, size: c.uint)	---
+feature_to_string		:: proc(feature: ^feature_t, buf: [^]u8, size: u32)	---
 
 /*
 HB_EXTERN hb_bool_t hb_variation_from_string (const char *str, int len, hb_variation_t *variation);
@@ -826,7 +851,7 @@ The format is a tag, optionally followed by an equals sign, followed by a number
 - variation	the hb_variation_t to initialize with the parsed values. [out]
 - Returns	true if str is successfully parsed, false otherwise
 */
-variation_from_string	:: proc(str: cstring, len: c.int, variation: ^variation_t)	-> bool_t ---
+variation_from_string	:: proc(str: cstring, len: i32, variation: ^variation_t)	-> bool_t ---
 
 /*
 HB_EXTERN void hb_variation_to_string (hb_variation_t *variation, char *buf, unsigned int size);
@@ -837,7 +862,7 @@ Converts an hb_variation_t into a NULL-terminated string in the format understoo
 - buf		output string. [array length=size][out caller-allocates]
 - size		the allocated size of buf 
 */
-variation_to_string		:: proc(variation: ^variation_t, buf: [^]u8, size: c.uint)	---
+variation_to_string		:: proc(variation: ^variation_t, buf: [^]u8, size: u32)	---
 
 // Additional version-related function
 // From https://harfbuzz.github.io/harfbuzz-hb-version.html
@@ -853,7 +878,7 @@ Returns library version as three integer components.
 
 Since: 0.9.2
 */
-version :: proc (major: ^c.uint, minor: ^c.uint, micro: ^c.uint)	---
+version :: proc (major: ^u32, minor: ^u32, micro: ^u32)	---
 
 /*
 hb_bool_t hb_version_atleast (unsigned int major, unsigned int minor, unsigned int micro);
@@ -867,7 +892,7 @@ Tests the library version against a minimum value, as three integer components.
 
 Since: 0.9.30
 */
-version_atleast :: proc (major: c.uint, minor: c.uint, micro: c.uint)	-> bool_t ---
+version_atleast :: proc (major: u32, minor: u32, micro: u32)	-> bool_t ---
 
 /*
 const char * hb_version_string (void);

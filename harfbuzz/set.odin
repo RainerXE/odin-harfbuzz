@@ -49,11 +49,33 @@ Set objects represent a mathematical set of integer values. They are used in non
 
 package	harfbuzz
 
-import "core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "../libs/harfbuzz.lib"
+    foreign import hb_ot "../libs/harfbuzz.lib"
+    foreign import hb_aat "../libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
+
+
+
+
 
 //******************
 // TYPES
@@ -252,7 +274,7 @@ Adds num_codepoints codepoints to a set at once. The codepoints array must be in
 
 Since: 4.1.0
 */
-set_add_sorted_array :: proc (set: ^set_t, sorted_codepoints: /*const*/ ^codepoint_t, num_codepoints: c.uint)	---
+set_add_sorted_array :: proc (set: ^set_t, sorted_codepoints: /*const*/ ^codepoint_t, num_codepoints: u32)	---
 
 /*
 void hb_set_del (hb_set_t *set, hb_codepoint_t codepoint);
@@ -315,7 +337,7 @@ Returns the number of elements in the set.
 
 Since: 0.9.7
 */
-set_get_population :: proc (set: /*const*/ ^set_t)	-> c.uint ---
+set_get_population :: proc (set: /*const*/ ^set_t)	-> u32 ---
 
 /*
 hb_bool_t hb_set_is_empty (const hb_set_t *set);
@@ -339,7 +361,7 @@ Creates a hash representing set.
 
 Since: 4.4.0
 */
-set_hash :: proc (set: /*const*/ ^set_t)	-> c.uint ---
+set_hash :: proc (set: /*const*/ ^set_t)	-> u32 ---
 
 /*
 void hb_set_subtract (hb_set_t *set, const hb_set_t *other);
@@ -483,7 +505,7 @@ out of elements, or size codepoints are written, whichever comes first.
 
 Since: 4.2.0
 */
-set_next_many :: proc (set: /*const*/ ^set_t, codepoint: codepoint_t, out: ^codepoint_t, size: c.uint)	-> c.uint ---
+set_next_many :: proc (set: /*const*/ ^set_t, codepoint: codepoint_t, out: ^codepoint_t, size: u32)	-> u32 ---
 
 /*
 hb_bool t hb_set_previous (const hb_set_t *set, hb_codepoint_t *codepoint);

@@ -49,11 +49,33 @@ output glyphs and their positions.
 
 package	harfbuzz
 
-import "core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "../libs/harfbuzz.lib"
+    foreign import hb_ot "../libs/harfbuzz.lib"
+    foreign import hb_aat "../libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
+
+
+
+
 
 HB_EXPERIMENTAL_API :: #config(HB_EXPERIMENTAL_API, false)
 
@@ -76,7 +98,7 @@ ranges the value of the feature with the higher index takes precedence.
 - features		an array of user specified hb_feature_t or NULL. [array length=num_features][nullable]
 - num_features	the length of features array
 */
-shape	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t, num_features: c.uint)	---
+shape	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t, num_features: u32)	---
 
 /*
 hb_bool_t hb_shape_full (hb_font_t *font, hb_buffer_t *buffer, const hb_feature_t *features, unsigned int num_features, const char * const *shaper_list);
@@ -91,7 +113,7 @@ See hb_shape() for details. If shaper_list is not NULL, the specified shapers wi
 - Returns		false if all shapers failed, true otherwise
 */
 shape_full	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t,
-	num_features: c.uint, shaper_list: /*const char * const * */ ^[^]u8)	-> bool_t ---
+	num_features: u32, shaper_list: /*const char * const * */ ^[^]u8)	-> bool_t ---
 
 /*
 hb_bool_t hb_shape_justify (hb_font_t *font, hb_buffer_t *buffer, const hb_feature_t *features, unsigned int num_features, const char * const *shaper_list,
@@ -125,8 +147,8 @@ XSince: EXPERIMENTAL
 when HB_EXPERIMENTAL_API
 {
 	shape_justify	:: proc(font: ^font_t, buffer: ^buffer_t, features: /*const*/ [^]feature_t,
-		num_features: c.uint, shaper_list: /*const char * const * */ ^[^]u8, min_target_advance: c.float,
-		max_target_advance: c.float, advance: ^c.float, var_tag: ^tag_t, var_value: ^c.float)	-> bool_t ---
+		num_features: u32, shaper_list: /*const char * const * */ ^[^]u8, min_target_advance: f32,
+		max_target_advance: f32, advance: ^f32, var_tag: ^tag_t, var_value: ^f32)	-> bool_t ---
 }
 
 /*

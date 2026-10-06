@@ -55,12 +55,36 @@ be used to create two font faces, one for each face index.
 
 package harfbuzz
 
-import "core:c"
+when ODIN_OS == .Windows {
+    foreign import hb "../libs/harfbuzz.lib"
+    foreign import hb_ot "../libs/harfbuzz.lib"
+    foreign import hb_aat "../libs/harfbuzz.lib"
+} else when ODIN_OS == .Darwin {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_OS == .Linux {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+} else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
+    foreign import hb "env.o"
+    foreign import hb_ot "env.o"
+    foreign import hb_aat "env.o"
+} else {
+    foreign import hb "system:harfbuzz"
+    foreign import hb_ot "system:harfbuzz"
+    foreign import hb_aat "system:harfbuzz"
+}
+
+
+
+
+
 //import cm "./common"
 
-// TODO : check Windows library name
-when ODIN_OS == .Windows	{	foreign import hb "../libs/harfbuzz.lib"	}
-else when ODIN_OS == .Linux	{	foreign import hb "system:harfbuzz"	}
+// Package-level linking handled in hb_link.odin
 
 //******************
 // TYPES
@@ -71,7 +95,7 @@ typedef struct hb_face_t hb_face_t;
 
 Data type for holding font faces.
 */
-face_t :: struct {}							// opaque structure
+face_t :: struct {} // opaque structure
 
 
 /**
@@ -85,7 +109,7 @@ face_t :: struct {}							// opaque structure
  *
  * Since: 0.9.2
  */
-reference_table_func_t	:: #type proc "c" (face: ^face_t, tag: tag_t, user_data: rawptr)	-> ^blob_t
+reference_table_func_t :: #type proc "c" (face: ^face_t, tag: tag_t, user_data: rawptr) -> ^blob_t
 
 //******************
 // VERSION 10
@@ -108,17 +132,23 @@ Returns:
 
 Since: 10.0.0
 */
-get_table_tags_func_t :: #type proc "c" (face: /*const*/ ^face_t, start_offset: c.uint,
-	table_count: ^c.uint, table_tags: [^]tag_t, user_data: rawptr)	-> c.uint
+get_table_tags_func_t :: #type proc "c" (
+	face:  /*const*/^face_t,
+	start_offset: u32,
+	table_count: ^u32,
+	table_tags: [^]tag_t,
+	user_data: rawptr,
+) -> u32
 
 //******************
 // FUNCTIONS
 //******************
 
-@(default_calling_convention = "c", link_prefix = "hb_") foreign hb
+@(default_calling_convention = "c", link_prefix = "hb_")
+foreign hb
 {
 
-/*
+	/*
 unsigned int hb_face_count (hb_blob_t *blob);
 
 Fetches the number of faces in a blob.
@@ -127,9 +157,9 @@ Fetches the number of faces in a blob.
 
 Since: 1.7.7
 */
-face_count	:: proc(blob: ^blob_t) -> c.int ---
+	face_count :: proc(blob: ^blob_t) -> i32 ---
 
-/*
+	/*
 hb_face_t * hb_face_create (hb_blob_t *blob, unsigned int index);
 
 Constructs a new face object from the specified blob and a face index into that blob.
@@ -148,9 +178,9 @@ See hb_font_create() for details.
 
 Since: 0.9.2
 */
-face_create	:: proc(blob: ^blob_t, index: c.uint)	-> ^face_t ---
+	face_create :: proc(blob: ^blob_t, index: u32) -> ^face_t ---
 
-/*
+	/*
 hb_face_t * hb_face_create_for_tables (hb_reference_table_func_t reference_table_func, void *user_data, hb_destroy_func_t destroy);
 
 Variant of hb_face_create(), built for those cases where it is more convenient to provide data for individual tables
@@ -166,9 +196,9 @@ Creates a new face object from the specified user_data and reference_table_func,
 
 Since: 0.9.2
 */
-face_create_for_tables	:: proc(reference_table_func: reference_table_func_t, user_data: rawptr, destroy: destroy_func_t)	-> ^face_t ---
+	face_create_for_tables :: proc(reference_table_func: reference_table_func_t, user_data: rawptr, destroy: destroy_func_t) -> ^face_t ---
 
-/*
+	/*
 hb_face_t * hb_face_get_empty (void);
 
 Fetches the singleton empty face object.
@@ -177,9 +207,9 @@ Fetches the singleton empty face object.
 
 Since: 0.9.2
 */
-face_get_empty	::proc()	-> ^face_t ---
+	face_get_empty :: proc() -> ^face_t ---
 
-/*
+	/*
 hb_face_t * hb_face_reference (hb_face_t *face);
 
 Increases the reference count on a face object.
@@ -189,9 +219,9 @@ Increases the reference count on a face object.
 
 Since: 0.9.2
 */
-face_reference	:: proc(face: ^face_t)	-> ^face_t ---
+	face_reference :: proc(face: ^face_t) -> ^face_t ---
 
-/*
+	/*
 void hb_face_destroy (hb_face_t *face);
 
 Decreases the reference count on a face object. When the reference count reaches zero, the face is destroyed, freeing all memory.
@@ -200,9 +230,9 @@ Decreases the reference count on a face object. When the reference count reaches
 
 Since: 0.9.2
 */
-face_destroy	:: proc(face: ^face_t)	---
+	face_destroy :: proc(face: ^face_t) ---
 
-/*
+	/*
 hb_bool_t hb_face_set_user_data (hb_face_t *face, hb_user_data_key_t *key, void *data, hb_destroy_func_t destroy, hb_bool_t replace);
 
 Attaches a user-data key/data pair to the given face object.
@@ -216,9 +246,9 @@ Attaches a user-data key/data pair to the given face object.
 
 Since: 0.9.2
 */
-face_set_user_data	:: proc(face: ^face_t, key: ^user_data_key_t, data: rawptr, destroy: destroy_func_t, replace: bool_t)	-> bool_t ---
+	face_set_user_data :: proc(face: ^face_t, key: ^user_data_key_t, data: rawptr, destroy: destroy_func_t, replace: bool_t) -> bool_t ---
 
-/*
+	/*
 void * hb_face_get_user_data (const hb_face_t *face, hb_user_data_key_t *key);
 
 Fetches the user data associated with the specified key, attached to the specified face object.
@@ -229,9 +259,10 @@ Fetches the user data associated with the specified key, attached to the specifi
 
 Since: 0.9.2
 */
-face_get_user_data	:: proc(face: /*const*/ ^face_t, key: ^user_data_key_t)	-> rawptr ---
+	face_get_user_data :: proc(face:  /*const*/^face_t,
+		key: ^user_data_key_t,) -> rawptr ---
 
-/*
+	/*
 void hb_face_make_immutable (hb_face_t *face);
 
 Makes the given face object immutable.
@@ -240,9 +271,9 @@ Makes the given face object immutable.
 
 Since: 0.9.2
 */
-face_make_immutable	:: proc(face: ^face_t)	---
+	face_make_immutable :: proc(face: ^face_t) ---
 
-/*
+	/*
 hb_bool_t hb_face_is_immutable (const hb_face_t *face);
 
 Tests whether the given face object is immutable.
@@ -252,9 +283,9 @@ Tests whether the given face object is immutable.
 
 Since: 0.9.2
 */
-face_is_immutable	:: proc(face: /*const*/ ^face_t)	-> bool_t ---
+	face_is_immutable :: proc(face:  /*const*/^face_t,) -> bool_t ---
 
-/*
+	/*
 unsigned int hb_face_get_table_tags (const hb_face_t *face, unsigned int start_offset, unsigned int *table_count, hb_tag_t *table_tags);
 
 Fetches a list of all table tags for a face, if possible. The list returned will begin at the offset provided
@@ -267,9 +298,12 @@ Fetches a list of all table tags for a face, if possible. The list returned will
 
 Since: 1.6.0
 */
-face_get_table_tags	:: proc(face: /*const*/ ^face_t, start_offset: c.uint, table_count: ^c.uint, table_tags: [^]tag_t)	-> c.uint ---
+	face_get_table_tags :: proc(face:  /*const*/^face_t,
+		start_offset: u32,
+		table_count: ^u32,
+		table_tags: [^]tag_t,) -> u32 ---
 
-/*
+	/*
 void hb_face_set_glyph_count (hb_face_t *face, unsigned int glyph_count);
 
 Sets the glyph count for a face object to the specified value. This API is used in rare circumstances.
@@ -279,9 +313,9 @@ Sets the glyph count for a face object to the specified value. This API is used 
 
 Since: 0.9.7
 */
-face_set_glyph_count	:: proc(face: ^face_t, glyph_count: c.uint)	---
+	face_set_glyph_count :: proc(face: ^face_t, glyph_count: u32) ---
 
-/*
+	/*
 unsigned int hb_face_get_glyph_count (const hb_face_t *face);
 
 Fetches the glyph-count value of the specified face object.
@@ -291,9 +325,9 @@ Fetches the glyph-count value of the specified face object.
 
 Since: 0.9.7
 */
-face_get_glyph_count	:: proc(face: /*const*/ ^face_t)	-> c.uint ---
+	face_get_glyph_count :: proc(face:  /*const*/^face_t,) -> u32 ---
 
-/*
+	/*
 void hb_face_set_index (hb_face_t *face, unsigned int index);
 
 Assigns the specified face-index to face . Fails if the face is immutable.
@@ -304,9 +338,9 @@ Note: changing the index has no effect on the face itself This only changes the 
 
 Since: 0.9.2
 */
-face_set_index	:: proc(face: ^face_t, index: c.uint)	---
+	face_set_index :: proc(face: ^face_t, index: u32) ---
 
-/*
+	/*
 unsigned int hb_face_get_index (const hb_face_t *face);
 
 Fetches the face-index corresponding to the given face.
@@ -317,9 +351,9 @@ Note: face indices within a collection are zero-based.
 
 Since: 0.9.2
 */
-face_get_index	:: proc(face: /*const*/ ^face_t)	-> c.uint ---
+	face_get_index :: proc(face:  /*const*/^face_t,) -> u32 ---
 
-/*
+	/*
 void hb_face_set_upem (hb_face_t *face, unsigned int upem);
 
 Sets the units-per-em (upem) for a face object to the specified value. This API is used in rare circumstances.
@@ -329,9 +363,9 @@ Sets the units-per-em (upem) for a face object to the specified value. This API 
 
 Since: 0.9.2
 */
-face_set_upem	:: proc(face: ^face_t, upem: c.uint)	---
+	face_set_upem :: proc(face: ^face_t, upem: u32) ---
 
-/*
+	/*
 unsigned int hb_face_get_upem (const hb_face_t *face);
 
 Fetches the units-per-em (UPEM) value of the specified face object.
@@ -343,9 +377,9 @@ Typical UPEM values for fonts are 1000, or 2048, but any value in between 16 and
 
 Since: 0.9.2
 */
-face_get_upem	:: proc(face: /*const*/ ^face_t)	-> c.uint ---
+	face_get_upem :: proc(face:  /*const*/^face_t,) -> u32 ---
 
-/*
+	/*
 hb_blob_t * hb_face_reference_blob (hb_face_t *face);
 
 Fetches a pointer to the binary blob that contains the specified face. Returns an empty blob if referencing face data is not possible.
@@ -355,9 +389,9 @@ Fetches a pointer to the binary blob that contains the specified face. Returns a
 
 Since: 0.9.2
 */
-face_reference_blob	:: proc(face: ^face_t)	-> ^blob_t ---
+	face_reference_blob :: proc(face: ^face_t) -> ^blob_t ---
 
-/*
+	/*
 hb_blob_t * hb_face_reference_table (const hb_face_t *face, hb_tag_t tag);
 
 Fetches a reference to the specified table within the specified face.
@@ -370,9 +404,10 @@ A pointer to the tag table within face. [transfer full]
 
 Since: 0.9.2
 */
-face_reference_table	:: proc(face: /*const*/ ^face_t, tag: tag_t)	-> ^blob_t ---
+	face_reference_table :: proc(face:  /*const*/^face_t,
+		tag: tag_t,) -> ^blob_t ---
 
-/*
+	/*
 void hb_face_collect_unicodes (hb_face_t *face, hb_set_t *out);
 
 Collects all of the Unicode characters covered by face and adds them to the hb_set_t set out .
@@ -382,9 +417,9 @@ Collects all of the Unicode characters covered by face and adds them to the hb_s
 
 Since: 1.9.0
 */
-face_collect_unicodes	:: proc(face: ^face_t, out: ^set_t)	---
+	face_collect_unicodes :: proc(face: ^face_t, out: ^set_t) ---
 
-/*
+	/*
 void hb_face_collect_nominal_glyph_mapping (hb_face_t *face, hb_map_t *mapping, hb_set_t *unicodes);
 
 Collects the mapping from Unicode characters to nominal glyphs of the face , and optionally all of the Unicode characters covered by face.
@@ -395,9 +430,9 @@ Collects the mapping from Unicode characters to nominal glyphs of the face , and
 
 Since: 7.0.0
 */
-face_collect_nominal_glyph_mapping	:: proc(face: ^face_t, mapping: ^map_t, unicodes: ^set_t)	---
+	face_collect_nominal_glyph_mapping :: proc(face: ^face_t, mapping: ^map_t, unicodes: ^set_t) ---
 
-/*
+	/*
 void hb_face_collect_variation_selectors (hb_face_t *face, hb_set_t *out);
 
 Collects all Unicode "Variation Selector" characters covered by face and adds them to the hb_set_t set out.
@@ -407,9 +442,9 @@ Collects all Unicode "Variation Selector" characters covered by face and adds th
 
 Since: 1.9.0
 */
-face_collect_variation_selectors	:: proc(face: ^face_t, out: ^set_t)	---
+	face_collect_variation_selectors :: proc(face: ^face_t, out: ^set_t) ---
 
-/*
+	/*
 void hb_face_collect_variation_unicodes (hb_face_t *face, hb_codepoint_t variation_selector, hb_set_t *out);
 
 Collects all Unicode characters for variation_selector covered by face and adds them to the hb_set_t set out.
@@ -420,9 +455,9 @@ Collects all Unicode characters for variation_selector covered by face and adds 
 
 Since: 1.9.0
 */
-face_collect_variation_unicodes	:: proc(face: ^face_t, variation_selector: codepoint_t, out: ^set_t)	---
+	face_collect_variation_unicodes :: proc(face: ^face_t, variation_selector: codepoint_t, out: ^set_t) ---
 
-/*
+	/*
 hb_face_t * hb_face_builder_create (void);
 
 Creates a hb_face_t that can be used with hb_face_builder_add_table(). After tables are added to the face, it can be
@@ -432,9 +467,9 @@ compiled to a binary font file by calling hb_face_reference_blob().
 
 Since: 1.9.0
 */
-face_builder_create	:: proc()	-> ^face_t ---
+	face_builder_create :: proc() -> ^face_t ---
 
-/*
+	/*
 hb_bool_t hb_face_builder_add_table (hb_face_t *face, hb_tag_t tag, hb_blob_t *blob);
 
 Add table for tag with data provided by blob to the face. face must be created using hb_face_builder_create().
@@ -445,9 +480,9 @@ Add table for tag with data provided by blob to the face. face must be created u
 
 Since: 1.9.0
 */
-face_builder_add_table	:: proc(face: ^face_t, tag: tag_t, blob: ^blob_t)	-> bool_t ---
+	face_builder_add_table :: proc(face: ^face_t, tag: tag_t, blob: ^blob_t) -> bool_t ---
 
-/*
+	/*
 void hb_face_builder_sort_tables (hb_face_t *face, const hb_tag_t *tags);
 
 Set the ordering of tables for serialization. Any tables not specified in the tags list will be ordered after the tables
@@ -458,13 +493,14 @@ in tags, ordered by the default sort ordering.
 
 Since: 5.3.0
 */
-face_builder_sort_tables	:: proc(face: ^face_t, tags: /*const*/ [^]tag_t)	---
+	face_builder_sort_tables :: proc(face: ^face_t,
+		tags:  /*const*/[^]tag_t,) ---
 
-//******************
-// VERSION 10
-//******************
+	//******************
+	// VERSION 10
+	//******************
 
-/*
+	/*
 void hb_face_set_get_table_tags_func (hb_face_t *face, hb_get_table_tags_func_t func, void *user_data,
 	hb_destroy_func_t destroy);
 
@@ -478,10 +514,9 @@ Inputs:
 
 Since: 10.0.0
 */
-face_set_get_table_tags_func :: proc (face: ^face_t, func: get_table_tags_func_t, user_data: rawptr,
-	destroy: destroy_func_t)	---
+	face_set_get_table_tags_func :: proc(face: ^face_t, func: get_table_tags_func_t, user_data: rawptr, destroy: destroy_func_t) ---
 
-/*
+	/*
 hb_face_t * hb_face_create_or_fail (hb_blob_t *blob, unsigned int index);
 
 Like hb_face_create(), but returns NULL if the blob data contains no usable font face at the specified index.
@@ -494,9 +529,9 @@ Returns:
 
 Since: 10.1.0
 */
-face_create_or_fail :: proc (blob: ^blob_t, index: c.uint)	-> ^face_t ---
+	face_create_or_fail :: proc(blob: ^blob_t, index: u32) -> ^face_t ---
 
-/*
+	/*
 hb_face_t * hb_face_create_from_file_or_fail (const char *file_name, unsigned int index);
 
 A thin wrapper around hb_blob_create_from_file_or_fail() followed by hb_face_create_or_fail().
@@ -509,6 +544,6 @@ Returns:
 
 Since: 10.1.0
 */
-face_create_from_file_or_fail :: proc (file_name: cstring, index: c.uint)	-> ^face_t ---
+	face_create_from_file_or_fail :: proc(file_name: cstring, index: u32) -> ^face_t ---
 
 }
