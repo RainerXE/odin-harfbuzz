@@ -67,10 +67,10 @@ when ODIN_OS == .Windows {
     foreign import hb_ot "system:harfbuzz"
     foreign import hb_aat "system:harfbuzz"
 } else when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
-    // libharfbuzz_wasm.a is passed to emcc explicitly in scripts/build_web.sh
-    foreign import hb "env.o"
-    foreign import hb_ot "env.o"
-    foreign import hb_aat "env.o"
+    // RuiShin: pure-WASM (js_wasm32, no Emscripten); built by build_wasm.sh (clang + libc-shim).
+    foreign import hb "../libs/harfbuzz_empty.o"
+    foreign import hb_ot "../libs/harfbuzz_empty.o"
+    foreign import hb_aat "../libs/harfbuzz_empty.o"
 } else {
     foreign import hb "system:harfbuzz"
     foreign import hb_ot "system:harfbuzz"

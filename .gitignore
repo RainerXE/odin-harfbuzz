@@ -46,3 +46,6 @@ Desktop.ini
 # deliberately commits harfbuzz.lib (built 2026-08-21, verified linking on a
 # real Windows box) - matches odin-freetype's freetype.lib, already tracked
 # the same way, and fribidi's fribidi.lib in vendor-local/fribidi/lib/.
+
+# RuiShin: wasm build outputs
+*.o
