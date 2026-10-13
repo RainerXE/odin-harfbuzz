@@ -11,8 +11,9 @@
 # HarfBuzz is C++ (no exceptions/RTTI) but needs a few C++ standard headers (type_traits,
 # utility, functional, ...). We use libc++'s HEADERS only (nothing from libc++ is linked) with a
 # freestanding __config_site and small C-header fixes, see ../wasm-support/include-cxx{,-c}.
-# libc functions libc-shim lacks come from ../wasm-support/libc_extras.c. Everything is merged
-# into ONE object with `wasm-ld -r`.
+# libc functions libc-shim lacks come from wasm-support/libc_extras.o, linked ONCE by
+# src/web/webc (not embedded here: two libraries embedding it would clash). The library itself
+# is merged into ONE object with `wasm-ld -r`.
 #
 # Built: the core library (harfbuzz.cc: shaping, OpenType layout, AAT) without FreeType glue,
 # without file loading (HB_NO_OPEN: fonts come from memory) and without subsetting.
@@ -66,7 +67,6 @@ OBJ="$(mktemp -d)"; trap 'rm -rf "$OBJ"' EXIT
     -std=c++17 -Dtypeof=__typeof__ -fno-exceptions -fno-rtti -fno-threadsafe-statics -include stdint.h \
     -DHB_NO_MT -DHB_NO_ATEXIT -DHB_NO_OPEN -DNDEBUG -Wno-everything -Wno-error -Wno-writable-strings \
     "$SRC/src/harfbuzz.cc" -o "$OBJ/harfbuzz.o"
-"$CLANG" -c -O2 --target=wasm32 --sysroot="$SYSROOT" "$SUPPORT/libc_extras.c" -o "$OBJ/libc_extras.o"
 
 mkdir -p libs
 "$WASM_LD" -r "$OBJ"/*.o -o "$HERE/libs/harfbuzz_wasm.o"
