@@ -48,7 +48,7 @@ OBJ="$(mktemp -d)"; trap 'rm -rf "$OBJ"' EXIT
 # Include order matters: libc++ must see its own C-header wrappers before the C library, and the
 # fixes in include-cxx-c sit between libc++ and libc-shim.
 "${CLANGXX[@]}" -c -O2 --target=wasm32 --sysroot="$SYSROOT" -nostdinc++ \
-    -isystem "$SUPPORT/include-cxx" -isystem "$LIBCXX" -isystem "$SUPPORT/include-cxx-c" \
+    -isystem "$SUPPORT/$(libcxx_config_dir "$LIBCXX")" -isystem "$LIBCXX" -isystem "$SUPPORT/include-cxx-c" \
     -isystem "$SYSROOT/include" \
     -std=c++17 -Dtypeof=__typeof__ -fno-exceptions -fno-rtti -fno-threadsafe-statics -include stdint.h \
     -DHB_NO_MT -DHB_NO_ATEXIT -DHB_NO_OPEN -DNDEBUG -Wno-everything -Wno-error -Wno-writable-strings \
