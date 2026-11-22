@@ -38,7 +38,14 @@ SYSROOT="$(libc_shim)"
 
 mkdir -p "$CACHE"
 TARBALL="$CACHE/harfbuzz-${HB_VERSION}.tar.xz"
-[ -f "$TARBALL" ] || { echo "downloading HarfBuzz ${HB_VERSION}"; curl -sfL "$HB_URL" -o "$TARBALL"; }
+if [ ! -f "$TARBALL" ]; then
+    echo "downloading HarfBuzz ${HB_VERSION}"
+    # The release asset comes from GitHub, which throttles: a transient error here failed a CI job with curl's exit 22. Retry,
+    # and keep the incomplete file out of the cache under a .part name.
+    curl -sfL --retry 5 --retry-delay 2 --retry-all-errors --max-time 600 "$HB_URL" -o "$TARBALL.part" \
+      && mv "$TARBALL.part" "$TARBALL" \
+      || { rm -f "$TARBALL.part"; echo "ERROR: could not download HarfBuzz ${HB_VERSION} from ${HB_URL}"; exit 1; }
+fi
 GOT="$(sha256_of "$TARBALL")"
 [ "$GOT" = "$HB_SHA256" ] || { echo "ERROR: HarfBuzz tarball SHA-256 mismatch ($GOT)"; rm -f "$TARBALL"; exit 1; }
 SRC="$CACHE/harfbuzz-${HB_VERSION}"
